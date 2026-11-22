@@ -10,11 +10,10 @@ Four questions, in order of how much a wrong answer costs:
    correlations are computed on the overlap, so a model in one panel and not
    another is a row the matrix cannot use.
 3. What has a panel model not been run on? A study's ``spec/runs.json`` marks its standing
-   directories ``tier: core``; every runnable roster model owes a file in each (``extended`` runs on request
-   and is listed separately), and
-   an ``off``-arm directory is owed only by the study's ``hybrids``.
+   directories ``tier: core``; every runnable roster model owes a complete file in each (``extended`` runs on
+   request and is listed separately), and an ``off``-arm directory is owed only by the registry's hybrids. A file
+   with missing or failed cells is listed with their count; ``harness/standing.py`` fills both.
 4. What is new? Models in the catalog that no panel has seen.
-Also: do the studies' ``hybrids`` lists (spec/runs.json) agree?
 
 Reads each ``studies/<name>/spec/models.txt`` and ``spec/runs.json``; no study semantics live here. A
 roster entry in ``spec/models.json`` carrying ``not_run_after`` (a model the study has stopped
@@ -37,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from study import Study  # noqa: E402
+from standing import incomplete, registry  # noqa: E402
 
 CATALOG_URL = "https://openrouter.ai/api/v1/models"
 REPO = Path(__file__).resolve().parent.parent
@@ -94,10 +94,9 @@ def unrunnable(docs: dict[str, dict]) -> dict[str, set[str]]:
 
 
 def standing(panel: dict[str, set[str]], runnable: set[str], skip: dict[str, set[str]], tiers=("core",)) -> dict:
-    """Study -> {entry id: labels with no file}, over each standing entry (``Study.standing``).
-
-    A file is named for the slug's last segment.
-    """
+    """Study -> {entry id: [label, or "label (n failed)"]}, over each standing entry (``Study.standing``): files
+    missing, and files with missing or failed cells beyond the registry's known_short_cells (``standing.incomplete``)."""
+    reg = registry()
     out = {}
     for study, have in sorted(panel.items()):
         root = REPO / "studies" / study
@@ -108,9 +107,10 @@ def standing(panel: dict[str, set[str]], runnable: set[str], skip: dict[str, set
         gaps = {}
         for e in runs:
             want = owed & hybrids if e["owed_by"] == "hybrids" else owed
-            missing = sorted(m for m in want if not (root / e["dir"] / f"{m}.json").exists())
-            if missing:
-                gaps[e["id"]] = missing
+            states = {m: incomplete(root, e, m, reg) for m in sorted(want)}
+            found = [m if n is None else f"{m} ({n} failed)" for m, n in states.items() if n != 0]
+            if found:
+                gaps[e["id"]] = found
         out[study] = gaps
     return out
 
@@ -257,10 +257,15 @@ def main() -> int:
             exp = catalog[m].get("expiration_date")
             print(f"     {m}{'   EXPIRES ' + exp if exp else ''}")
 
-    for title, found in (("STANDING: core directories missing a runnable panel model", gaps),
-                         ("EXTENDED (run on request): directories missing a runnable panel model", ext)):
+    def split(found, failed):
+        return {s: {e: [m for m in ms if ("(" in m) == failed] for e, ms in es.items()} for s, es in found.items()}
+
+    for title, found in (("STANDING: core directories missing a runnable panel model", split(gaps, False)),
+                         ("FAILED CELLS: core files with missing or failed cells (not in known_short_cells)", split(gaps, True)),
+                         ("EXTENDED (run on request): directories missing a runnable panel model", split(ext, False))):
         print(f"\n== {title} ==")
         for study, entries in found.items():
+            entries = {e: ms for e, ms in entries.items() if ms}
             if not entries:
                 print(f"  {study}: complete")
                 continue
@@ -269,18 +274,6 @@ def main() -> int:
                 print(f"     {eid:28s} {len(missing):3d}  {', '.join(missing)}")
         if not found:
             print("  no study has a spec/runs.json")
-
-    # Studies with off arms keep their own hybrids list; one that drifts from the others gives a model
-    # reasoning-off runs in one study and not another, which nothing else would flag.
-    hyb = {s: set(json.loads((REPO / "studies" / s / "spec" / "runs.json").read_text()).get("hybrids", []))
-           for s in p if (REPO / "studies" / s / "spec" / "runs.json").exists()}
-    hyb = {s: h for s, h in hyb.items() if h}
-    every = set().union(*hyb.values()) if hyb else set()
-    print("\n== HYBRIDS: runs.json hybrids lists ==")
-    drift = {s: sorted(every - h) for s, h in hyb.items() if every - h}
-    print(f"  {', '.join(sorted(hyb))}: {'agree' if not drift else 'DIFFER'} ({len(every)} models)")
-    for s, missing in drift.items():
-        print(f"     {s} lacks {', '.join(missing)}")
 
     label = f" created >= {args.new_since}" if args.new_since else ""
     print(f"\n== UNSEEN: in the catalog, in no panel{label} ({len(unseen)}) ==")

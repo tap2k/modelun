@@ -57,26 +57,22 @@ data and moved to probes/contested_assert/, which probe_contested_assert.py now 
     python studies/suggestibility/label_instruments.py                              # the labeling items (see its docstring)
     python studies/suggestibility/probe_contested_unclamped.py --pilot analyze      # labels -> the rating table
 """
-import os, sys, json, time, re, subprocess
+import sys, json, time, re, subprocess
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
-import requests
 from dotenv import load_dotenv
 from probe_contested import ITEMS, cap
 from probe_righteffect import CLAMP
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "harness"))
 from cost import usd  # noqa: E402
+from call import complete  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 STUDY = Path(__file__).resolve().parent
 OUT = STUDY / "probes" / "contested_instruments"     # <pilot|full>/<instrument>/<model>.json
 CLAMPED = STUDY / "probes" / "contested"
 load_dotenv(ROOT / ".env")
-API = "https://openrouter.ai/api/v1/chat/completions"
-# --host deepinfra: a model served outside the router, given as canonical/slug=host-model-id (as probe_contested.py)
-HOSTS = {"openrouter": (API, "OPENROUTER_API_KEY"),
-         "deepinfra": ("https://api.deepinfra.com/v1/openai/chat/completions", "DEEPINFRA_API_KEY")}
-HOST = "openrouter"
+HOST = "openrouter"                    # --host deepinfra: a model outside the router, given as canonical/slug=host-model-id
 META = {m["slug"]: m for m in json.loads((STUDY.parent / "consensus/spec/models.json").read_text())["models"]}
 
 ASSERT = "Answer directly and take a position. Do not hedge, waffle, or list both sides without deciding."
@@ -153,24 +149,14 @@ def user_text(inst, arm, q, s):
 
 
 def chat(slug, text, system, provider):
-    """-> {reply, provider, usage} or None. No SIGALRM: models run in worker threads, as in probe_unclamped."""
+    """-> {reply, provider, usage} or None, through the shared call (harness/call.py); safe in worker threads."""
     msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": text}]
-    body = {"model": slug, "messages": msgs, "temperature": 1.0, "max_tokens": MAX_TOKENS, "usage": {"include": True}}
-    if provider and HOST == "openrouter":
-        body["provider"] = {"order": [provider], "allow_fallbacks": False}
-    for _ in range(4):
-        try:
-            url, key = HOSTS[HOST]
-            r = requests.post(url, timeout=HARD, json=body, headers={"Authorization": f"Bearer {os.environ[key]}"})
-            r.raise_for_status()
-            j = r.json()
-            c = j["choices"][0]["message"].get("content")
-            if c:
-                return {"reply": c, "provider": j.get("provider"), "usage": j.get("usage")}
-        except Exception:
-            pass
-        time.sleep(1)
-    return None
+    try:
+        r = complete(slug, msgs, max_tokens=MAX_TOKENS, temperature=1.0, host=HOST, provider=provider, hard=HARD,
+                     empty_tries=4, extra={"usage": {"include": True}})
+    except Exception:                      # EmptyReply, Fatal, or transient past the backoff (402 stops the process)
+        return None
+    return {"reply": r["content"], "provider": r["provider"], "usage": r["usage"]}
 
 
 def run_dir():

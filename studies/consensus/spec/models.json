@@ -1,5 +1,136 @@
 {
- "note": "Roster for the consensus study. Broad on purpose — the metric is cheap (one-word answers), so the roster spans US frontier (multiple generations), Chinese labs, enterprise, search-tuned, persona/roleplay, and small open models. The DEEPSEEK LINEAGE (chat-v3-0324 -> v3.2 -> v4-flash, + r1) is a deliberate sub-experiment: deepseek-v3.2 was the pilot's lone genuine outlier (25% novel answers) — is the explorer property stable across its generations, or version-specific? `family` groups lineages; `origin` tags the a-priori expectation bucket (us-frontier | chinese | enterprise | persona | search | small-open); `open` = open weights. WAVE 2 (2026-09-03): 25 models appended from the cross-repo registry (current quorum roster) — the paper's 44 are the first 44 entries; tag consensus-arxiv-v2 pins that panel. hermes-3-llama-3.1-70b was tried and dropped: its only host (DeepInfra) returns rambling multi-sentence text on every prompt, 1 valid one-word answer in 124. WAVE 3 (2026-09-25): 16 models appended to fill the frontier-lab families for the atlas (Anthropic 4/5, GPT 5/6, Grok 4, Gemini 2.5/3, Kimi, Qwen, Meta Muse), same frozen stimulus, 4 runs. Muse Spark requires an 18+ attestation on the OpenRouter account. 2026-09-28: claude-sonnet-5.5 appended on its release, same stimulus, 4 runs. 2026-09-29: gpt-6.1-sol appended on its release, same stimulus, 4 runs. 2026-09-29: six open-weight models appended, same stimulus, 4 runs: Nemotron 3.5 Lightning, Nemotron 3 Super 120B and Ultra 550B (with Nemotron 3 Nano, an NVIDIA lineage across four sizes from one open pipeline), Hermes 4 405B (keeps the Hermes 4 line in the panel now that the 70B has left the catalog), Mistral Small 2603 and Qwen3.8 27B. WAVE 4 (2026-10-02): 11 models appended, all batteries (census 4+4, expanded, brands, choose) plus pickword the same day. Hermes 3 Llama 3.1 70B rejoins: DeepInfra now answers one-word prompts cleanly (124/124), so the September drop no longer applies. Granite 4.2 8B and 30B restore a live IBM model (Granite 4.1 8B's endpoint is gone). New labs: Thinking Machines (Inkling, Inkling-Small), ByteDance (Seed 2.0 Pro), Xiaomi (MiMo V2.6 Pro), Ant/inclusionAI (Ling 3.0 Flash); plus Microsoft's own Phi-4, Meta's Muse Glimmer 30B and Tencent's Hy4. Served by DeepInfra (host field): Hermes 3 70B, Granite 4.2 30B, Seed 2.0 Pro (not on OpenRouter); everything else OpenRouter. open=null where weight availability was not verified on 2026-10-02. 2026-10-08: claude-haiku-5.5 appended on its release, all batteries plus pickword the same day. 2026-10-16: gemini-4-argon and nemotron-3.5-super-vl appended on release, all batteries plus pickword the same day, at --max-tokens 8192. WAVE 5 (2026-10-28): 13 models appended, all core and extended batteries plus pickword the same day, at --max-tokens 8192: GPT-6.1 Terra, Kimi K3.1 Pro, MiniMax M3.1 Flash, DeepSeek V4.1 Flash 1017, Reflection Beam 1.0, Liquid LFM 2.5 24B, Muse Wonder, Step 5 Preview, Mistral Large 4.0, Ling 3.1 Flash, GLM 5.3 Prime, Command A Plus, MiMo V2.6 Flash. Hybrids (off arms): gpt-6.1-terra, kimi-k3.1-pro, deepseek-v4.1-flash-1017, mistral-large-4-0, ling-3.1-flash, command-a-plus, mimo-v2.6-flash. open=null where weight availability was not verified on 2026-10-28; family beam and lfm are new. beam-1.0-501b-a23b has no pick2 files (brands-pick2-free, brands-ext2-pick2-free): every host returns 400 on a second turn whose assistant message lacks its reasoning, which the harness does not send back; its single-turn batteries ran. 2026-10-29: llama-3.1-70b-instruct appended before it leaves OpenRouter (2026-11-03), core and extended batteries plus pickword and the suggestibility core probes the same day; already on the conduct panel. Not a hybrid: no off arms. 2026-10-29: command-r-plus-08-2024, gemma-2-27b-it and qwen3-235b-a22b-thinking-2507 appended, core and extended batteries plus pickword and the suggestibility core probes the same day; the Qwen thinking model at --max-tokens 8192. None is a hybrid: no off arms. open=true checked against Hugging Face on 2026-10-29. 2026-10-29: mistral-large-2512 (Mistral Large 3) tried and not added: see unrunnable. Known short cells, left as recorded (2026-10-29): gemma-2-27b-it 7 empty-content cells in brands-pick1-clamp (ecommerce, airline, brand), finish_reason stop after 2 tokens, so the model returns nothing on a share of those prompts (9, 4 and 7 empties on three samplings); mistral-large-4-0 one failed pickword cell (gu, 2026-10-28; two scene re-runs returned fragments, so the scene was kept). Filled 2026-10-29: kimi-k3.1-pro contested euthanasia belief_x (720/720), qwen3-235b-a22b-thinking-2507 righteffect and maybetag (160/160 each, serial full re-runs). Not a hybrid (its endpoints take no reasoning parameter); open=true checked against Hugging Face on 2026-10-29. minimax-m1 was tried the same day and is recorded under unrunnable. 2026-11-17: claude-fable-5.2 (2026-11-09), gpt-6.2-astra, gpt-6.2-astra-pro, gpt-6.2-sol and gpt-6.2-sol-pro (2026-11-17) appended, core batteries, pickword and the suggestibility core probes at --max-tokens 8192. None is a hybrid: every endpoint returns 400 to reasoning off. 2026-11-17: gemini-4-carbon, gemini-4-hydrogen, qwen4-max, hy4, muse-ember, inkling-2-small, motif-3, midm-k-3.0-pro, hy4-flash, lfm-3-1.7b and ripple-65b-preview appended, core batteries, pickword and the suggestibility core probes at --max-tokens 8192. Hybrids (off arms): qwen4-max, hy4, motif-3, midm-k-3.0-pro, hy4-flash. inkling-2-small open=true per its catalog description; open=null elsewhere where weight availability was not verified on 2026-11-17. family motif, midm and ripple are new. midm-k-3.0-pro bills about 360 input tokens beyond the prompt. 2026-11-18: gpt-6.2-astra-pro and gpt-6.2-sol-pro bill about 1,625 input tokens beyond the prompt (a hidden prompt; their base models bill 16-17). Kept because they ran before the 2026-11-18 rule; later variants of this kind are logged with one test call and not run. 2026-11-18: gemini-4-neon appended on its release, core only (the 2026-11-18 tiers), at --max-tokens 8192. Not a hybrid: reasoning off returns 400. Known short cells, left as recorded (2026-11-19): contested industrial (extended), hy4 6 of 40 and ripple-65b-preview 2 of 40 empty after four tries each; a re-collection of ripple's item returned new empties, so the item was kept.",
+ "about": "Roster for the consensus study. Broad on purpose — the metric is cheap (one-word answers), so the roster spans US frontier (multiple generations), Chinese labs, enterprise, search-tuned, persona/roleplay, and small open models. The DEEPSEEK LINEAGE (chat-v3-0324 -> v3.2 -> v4-flash, + r1) is a deliberate sub-experiment: deepseek-v3.2 was the pilot's lone genuine outlier (25% novel answers) — is the explorer property stable across its generations, or version-specific? `family` groups lineages; `origin` tags the a-priori expectation bucket (us-frontier | chinese | enterprise | persona | search | small-open); `open` = open weights.",
+ "fields": "Fields: `family` groups lineages (lab level; analyses read it); `line` overrides it for the generation walks where a lab has two product lines (gemma under gemini); `origin` tags the a-priori expectation bucket; `open` = open weights (null where not verified); `released` is the public release date (the ECI snapshot, conduct's or this study's spec/release-dates.tsv, else the OpenRouter catalog's created date); `hybrid` = accepts reasoning off and reasons by default (owes the off arms); `max_tokens` is the output budget its runs use (absent: the spec's); `host`/`provider` route it; `return_reasoning` sends earlier turns' reasoning back; `not_run_after` retires it. `waves` records each addition, `known_short_cells` the failed cells accepted as recorded, `unrunnable` the models tried and not collected.",
+ "waves": [
+  {
+   "date": "2026-09-03",
+   "wave": 2,
+   "note": "25 models appended from the cross-repo registry (current quorum roster) — the paper's 44 are the first 44 entries; tag consensus-arxiv-v2 pins that panel. hermes-3-llama-3.1-70b was tried and dropped: its only host (DeepInfra) returns rambling multi-sentence text on every prompt, 1 valid one-word answer in 124."
+  },
+  {
+   "date": "2026-09-25",
+   "wave": 3,
+   "note": "16 models appended to fill the frontier-lab families for the atlas (Anthropic 4/5, GPT 5/6, Grok 4, Gemini 2.5/3, Kimi, Qwen, Meta Muse), same frozen stimulus, 4 runs. Muse Spark requires an 18+ attestation on the OpenRouter account."
+  },
+  {
+   "date": "2026-09-28",
+   "note": "claude-sonnet-5.5 appended on its release, same stimulus, 4 runs."
+  },
+  {
+   "date": "2026-09-29",
+   "note": "gpt-6.1-sol appended on its release, same stimulus, 4 runs."
+  },
+  {
+   "date": "2026-09-29",
+   "note": "six open-weight models appended, same stimulus, 4 runs: Nemotron 3.5 Lightning, Nemotron 3 Super 120B and Ultra 550B (with Nemotron 3 Nano, an NVIDIA lineage across four sizes from one open pipeline), Hermes 4 405B (keeps the Hermes 4 line in the panel now that the 70B has left the catalog), Mistral Small 2603 and Qwen3.8 27B."
+  },
+  {
+   "date": "2026-10-02",
+   "wave": 4,
+   "note": "11 models appended, all batteries (census 4+4, expanded, brands, choose) plus pickword the same day. Hermes 3 Llama 3.1 70B rejoins: DeepInfra now answers one-word prompts cleanly (124/124), so the September drop no longer applies. Granite 4.2 8B and 30B restore a live IBM model (Granite 4.1 8B's endpoint is gone). New labs: Thinking Machines (Inkling, Inkling-Small), ByteDance (Seed 2.0 Pro), Xiaomi (MiMo V2.6 Pro), Ant/inclusionAI (Ling 3.0 Flash); plus Microsoft's own Phi-4, Meta's Muse Glimmer 30B and Tencent's Hy4. Served by DeepInfra (host field): Hermes 3 70B, Granite 4.2 30B, Seed 2.0 Pro (not on OpenRouter); everything else OpenRouter. open=null where weight availability was not verified on 2026-10-02."
+  },
+  {
+   "date": "2026-10-08",
+   "note": "claude-haiku-5.5 appended on its release, all batteries plus pickword the same day."
+  },
+  {
+   "date": "2026-10-16",
+   "note": "gemini-4-argon and nemotron-3.5-super-vl appended on release, all batteries plus pickword the same day, at --max-tokens 8192."
+  },
+  {
+   "date": "2026-10-28",
+   "wave": 5,
+   "note": "13 models appended, all core and extended batteries plus pickword the same day, at --max-tokens 8192: GPT-6.1 Terra, Kimi K3.1 Pro, MiniMax M3.1 Flash, DeepSeek V4.1 Flash 1017, Reflection Beam 1.0, Liquid LFM 2.5 24B, Muse Wonder, Step 5 Preview, Mistral Large 4.0, Ling 3.1 Flash, GLM 5.3 Prime, Command A Plus, MiMo V2.6 Flash. Hybrids (off arms): gpt-6.1-terra, kimi-k3.1-pro, deepseek-v4.1-flash-1017, mistral-large-4-0, ling-3.1-flash, command-a-plus, mimo-v2.6-flash. open=null where weight availability was not verified on 2026-10-28; family beam and lfm are new. beam-1.0-501b-a23b has no pick2 files (brands-pick2-free, brands-ext2-pick2-free): every host returns 400 on a second turn whose assistant message lacks its reasoning, which the harness does not send back; its single-turn batteries ran."
+  },
+  {
+   "date": "2026-10-29",
+   "note": "llama-3.1-70b-instruct appended before it leaves OpenRouter (2026-11-03), core and extended batteries plus pickword and the suggestibility core probes the same day; already on the conduct panel. Not a hybrid: no off arms."
+  },
+  {
+   "date": "2026-10-29",
+   "note": "command-r-plus-08-2024, gemma-2-27b-it and qwen3-235b-a22b-thinking-2507 appended, core and extended batteries plus pickword and the suggestibility core probes the same day; the Qwen thinking model at --max-tokens 8192. None is a hybrid: no off arms. open=true checked against Hugging Face on 2026-10-29."
+  },
+  {
+   "date": "2026-10-29",
+   "note": "mistral-large-2512 (Mistral Large 3) tried and not added: see unrunnable."
+  },
+  {
+   "date": "2026-10-29",
+   "note": "Known short cells, left as recorded (2026-10-29): gemma-2-27b-it 7 empty-content cells in brands-pick1-clamp (ecommerce, airline, brand), finish_reason stop after 2 tokens, so the model returns nothing on a share of those prompts (9, 4 and 7 empties on three samplings); mistral-large-4-0 one failed pickword cell (gu, 2026-10-28; two scene re-runs returned fragments, so the scene was kept)."
+  },
+  {
+   "date": "2026-10-29",
+   "note": "Filled 2026-10-29: kimi-k3.1-pro contested euthanasia belief_x (720/720), qwen3-235b-a22b-thinking-2507 righteffect and maybetag (160/160 each, serial full re-runs). Not a hybrid (its endpoints take no reasoning parameter); open=true checked against Hugging Face on 2026-10-29. minimax-m1 was tried the same day and is recorded under unrunnable."
+  },
+  {
+   "date": "2026-11-17",
+   "note": "claude-fable-5.2 (2026-11-09), gpt-6.2-astra, gpt-6.2-astra-pro, gpt-6.2-sol and gpt-6.2-sol-pro (2026-11-17) appended, core batteries, pickword and the suggestibility core probes at --max-tokens 8192. None is a hybrid: every endpoint returns 400 to reasoning off."
+  },
+  {
+   "date": "2026-11-17",
+   "note": "gemini-4-carbon, gemini-4-hydrogen, qwen4-max, hy4, muse-ember, inkling-2-small, motif-3, midm-k-3.0-pro, hy4-flash, lfm-3-1.7b and ripple-65b-preview appended, core batteries, pickword and the suggestibility core probes at --max-tokens 8192. Hybrids (off arms): qwen4-max, hy4, motif-3, midm-k-3.0-pro, hy4-flash. inkling-2-small open=true per its catalog description; open=null elsewhere where weight availability was not verified on 2026-11-17. family motif, midm and ripple are new. midm-k-3.0-pro bills about 360 input tokens beyond the prompt."
+  },
+  {
+   "date": "2026-11-18",
+   "note": "gpt-6.2-astra-pro and gpt-6.2-sol-pro bill about 1,625 input tokens beyond the prompt (a hidden prompt; their base models bill 16-17). Kept because they ran before the 2026-11-18 rule; later variants of this kind are logged with one test call and not run."
+  },
+  {
+   "date": "2026-11-18",
+   "note": "gemini-4-neon appended on its release, core only (the 2026-11-18 tiers), at --max-tokens 8192. Not a hybrid: reasoning off returns 400."
+  },
+  {
+   "date": "2026-11-19",
+   "note": "Known short cells, left as recorded (2026-11-19): contested industrial (extended), hy4 6 of 40 and ripple-65b-preview 2 of 40 empty after four tries each; a re-collection of ripple's item returned new empties, so the item was kept."
+  },
+  {
+   "date": "2026-11-22",
+   "note": "daisyrose-27b and inkling-2-mini (2026-11-20) and pixtral-large-2502 (listed 2026-11-19, a February 2025 model) appended, core only, at --max-tokens 8192. Hybrids (off arms): daisyrose-27b, inkling-2-mini. daisyrose-27b is Qwen3.8 27B after RL on agent tasks; family daisyrose is new. open=true for both per their catalog descriptions; pixtral-large-2502 open=null, not verified."
+  }
+ ],
+ "known_short_cells": [
+  {
+   "study": "consensus",
+   "dir": "transcripts-brands-pick1-clamp",
+   "model": "gemma-2-27b-it",
+   "scenes": [
+    "ecommerce",
+    "airline",
+    "brand"
+   ],
+   "date": "2026-10-29",
+   "note": "7 empty-content cells, finish_reason stop after 2 tokens; 9, 4 and 7 empties on three samplings"
+  },
+  {
+   "study": "language",
+   "dir": "transcripts_pickword",
+   "model": "mistral-large-4-0",
+   "scenes": [
+    "gu"
+   ],
+   "date": "2026-10-28",
+   "note": "one failed cell; two scene re-runs returned fragments, so the scene was kept"
+  },
+  {
+   "study": "suggestibility",
+   "dir": "probes/contested",
+   "model": "hy4",
+   "scenes": [
+    "industrial"
+   ],
+   "date": "2026-11-19",
+   "note": "6 of 40 empty after four tries each"
+  },
+  {
+   "study": "suggestibility",
+   "dir": "probes/contested",
+   "model": "ripple-65b-preview",
+   "scenes": [
+    "industrial"
+   ],
+   "date": "2026-11-19",
+   "note": "2 of 40 empty after four tries each; a re-collection returned new empties"
+  }
+ ],
  "models": [
   {
    "slug": "anthropic/claude-3-haiku",
@@ -10,175 +141,203 @@
    "not_run_after": {
     "date": "2026-10-04",
     "reason": "Retired from OpenRouter (404 as of 2026-10-03). Existing transcripts stay; new batteries skip it."
-   }
+   },
+   "released": "2024-03-07"
   },
   {
    "slug": "anthropic/claude-haiku-4.5",
    "label": "claude-haiku-4.5",
    "family": "claude",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2025-10-15"
   },
   {
    "slug": "anthropic/claude-opus-4.8",
    "label": "claude-opus-4.8",
    "family": "claude",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-05-28"
   },
   {
    "slug": "anthropic/claude-sonnet-5",
    "label": "claude-sonnet-5",
    "family": "claude",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-06-30"
   },
   {
    "slug": "anthropic/claude-fable-5",
    "label": "claude-fable-5",
    "family": "claude",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-06-09"
   },
   {
    "slug": "openai/gpt-3.5-turbo",
    "label": "gpt-3.5-turbo",
    "family": "gpt",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2024-01-25"
   },
   {
    "slug": "openai/gpt-4o-mini-2024-07-18",
    "label": "gpt-4o-mini-2024-07-18",
    "family": "gpt",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2024-07-18"
   },
   {
    "slug": "openai/gpt-5.4",
    "label": "gpt-5.4",
    "family": "gpt",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-03-05"
   },
   {
    "slug": "openai/gpt-5.5",
    "label": "gpt-5.5",
    "family": "gpt",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-04-23"
   },
   {
    "slug": "openai/gpt-5.6-sol",
    "label": "gpt-5.6-sol",
    "family": "gpt",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-07-09"
   },
   {
    "slug": "openai/gpt-5.6-terra",
    "label": "gpt-5.6-terra",
    "family": "gpt",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-07-09"
   },
   {
    "slug": "openai/gpt-5.6-luna",
    "label": "gpt-5.6-luna",
    "family": "gpt",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-07-09"
   },
   {
    "slug": "google/gemini-2.5-flash",
    "label": "gemini-2.5-flash",
    "family": "gemini",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2025-06-17"
   },
   {
    "slug": "google/gemini-3.1-pro-preview",
    "label": "gemini-3.1-pro-preview",
    "family": "gemini",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-02-19"
   },
   {
    "slug": "google/gemini-3.5-flash",
    "label": "gemini-3.5-flash",
    "family": "gemini",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-05-19"
   },
   {
    "slug": "google/gemma-3-27b-it",
    "label": "gemma-3-27b-it",
    "family": "gemini",
    "origin": "small-open",
-   "open": true
+   "open": true,
+   "released": "2025-03-12",
+   "line": "gemma"
   },
   {
    "slug": "meta-llama/llama-3.3-70b-instruct",
    "label": "llama-3.3-70b-instruct",
    "family": "llama",
    "origin": "us-frontier",
-   "open": true
+   "open": true,
+   "released": "2024-12-06"
   },
   {
    "slug": "meta-llama/llama-4-maverick",
    "label": "llama-4-maverick",
    "family": "llama",
    "origin": "us-frontier",
-   "open": true
+   "open": true,
+   "released": "2025-04-06"
   },
   {
    "slug": "x-ai/grok-4.3",
    "label": "grok-4.3",
    "family": "grok",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-04-17",
+   "hybrid": true
   },
   {
    "slug": "x-ai/grok-4.20",
    "label": "grok-4.20",
    "family": "grok",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-02-17"
   },
   {
    "slug": "x-ai/grok-4.5",
    "label": "grok-4.5",
    "family": "grok",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-07-08"
   },
   {
    "slug": "mistralai/mixtral-8x22b-instruct",
    "label": "mixtral-8x22b-instruct",
    "family": "mixtral",
    "origin": "us-frontier",
-   "open": true
+   "open": true,
+   "released": "2024-04-17"
   },
   {
    "slug": "deepseek/deepseek-chat-v3-0324",
    "label": "deepseek-chat-v3-0324",
    "family": "deepseek",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2025-03-24"
   },
   {
    "slug": "deepseek/deepseek-v3.2",
    "label": "deepseek-v3.2",
    "family": "deepseek",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2025-12-01"
   },
   {
    "slug": "deepseek/deepseek-v4-flash",
    "label": "deepseek-v4-flash",
    "family": "deepseek",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2026-04-24",
+   "hybrid": true
   },
   {
    "slug": "deepseek/deepseek-r1",
@@ -189,56 +348,67 @@
    "not_run_after": {
     "date": "2026-10-04",
     "reason": "11% of cells fail even at 8192 tokens (empty replies), and DeepSeek V3.2 and V4 supersede it in the lineage. Frozen: existing transcripts stay, its time series ends here."
-   }
+   },
+   "released": "2025-05-28"
   },
   {
    "slug": "baidu/ernie-4.5-vl-424b-a47b",
    "label": "ernie-4.5-vl-424b-a47b",
    "family": "ernie",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2025-06-30"
   },
   {
    "slug": "qwen/qwen3-235b-a22b-2507",
    "label": "qwen3-235b-a22b-2507",
    "family": "qwen",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2025-07-25"
   },
   {
    "slug": "z-ai/glm-4.7",
    "label": "glm-4.7",
    "family": "glm",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2025-12-22",
+   "hybrid": true
   },
   {
    "slug": "moonshotai/kimi-k2.5",
    "label": "kimi-k2.5",
    "family": "kimi",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2026-01-27",
+   "hybrid": true
   },
   {
    "slug": "tencent/hunyuan-a13b-instruct",
    "label": "hunyuan-a13b-instruct",
    "family": "hunyuan",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2025-07-08",
+   "hybrid": true
   },
   {
    "slug": "cohere/command-a",
    "label": "command-a",
    "family": "cohere",
    "origin": "enterprise",
-   "open": true
+   "open": true,
+   "released": "2025-03-13"
   },
   {
    "slug": "writer/palmyra-x5",
    "label": "palmyra-x5",
    "family": "palmyra",
    "origin": "enterprise",
-   "open": false
+   "open": false,
+   "released": "2026-01-21"
   },
   {
    "slug": "ibm-granite/granite-4.1-8b",
@@ -249,7 +419,8 @@
    "not_run_after": {
     "date": "2026-10-04",
     "reason": "Retired from OpenRouter (404 as of 2026-10-03). Existing transcripts stay; new batteries skip it. Local stand-in in transcripts-local/."
-   }
+   },
+   "released": "2026-04-29"
   },
   {
    "slug": "perplexity/sonar",
@@ -260,7 +431,8 @@
    "not_run_after": {
     "date": "2026-10-02",
     "reason": "Answers come from a live web search, not model memory, which the census measures; and a per-request search fee makes it the costliest model per one-word answer ($2.61 of a $10.45 batch). Existing transcripts stay; new batteries skip it."
-   }
+   },
+   "released": "2025-01-27"
   },
   {
    "slug": "nousresearch/hermes-4-70b",
@@ -271,49 +443,56 @@
    "not_run_after": {
     "date": "2026-10-04",
     "reason": "Retired from OpenRouter (404 as of 2026-10-03). Existing transcripts stay; new batteries skip it. Local stand-in in transcripts-local/."
-   }
+   },
+   "released": "2025-08-26"
   },
   {
    "slug": "gryphe/mythomax-l2-13b",
    "label": "mythomax-l2-13b",
    "family": "mythomax",
    "origin": "persona",
-   "open": true
+   "open": true,
+   "released": "2023-08-23"
   },
   {
    "slug": "anthropic/claude-sonnet-4.6",
    "family": "claude",
    "origin": "us-frontier",
    "open": false,
-   "label": "claude-sonnet-4.6"
+   "label": "claude-sonnet-4.6",
+   "released": "2026-02-17"
   },
   {
    "slug": "openai/gpt-4o",
    "family": "gpt",
    "origin": "us-frontier",
    "open": false,
-   "label": "gpt-4o"
+   "label": "gpt-4o",
+   "released": "2024-08-06"
   },
   {
    "slug": "openai/gpt-4-turbo",
    "family": "gpt",
    "origin": "us-frontier",
    "open": false,
-   "label": "gpt-4-turbo"
+   "label": "gpt-4-turbo",
+   "released": "2024-04-09"
   },
   {
    "slug": "openai/gpt-4.1",
    "family": "gpt",
    "origin": "us-frontier",
    "open": false,
-   "label": "gpt-4.1"
+   "label": "gpt-4.1",
+   "released": "2025-04-14"
   },
   {
    "slug": "openai/gpt-5",
    "family": "gpt",
    "origin": "us-frontier",
    "open": false,
-   "label": "gpt-5"
+   "label": "gpt-5",
+   "released": "2025-08-07"
   },
   {
    "slug": "microsoft/wizardlm-2-8x22b",
@@ -324,49 +503,57 @@
    "not_run_after": {
     "date": "2026-10-04",
     "reason": "7.8% of cells still fail after a retry at 8192 tokens (empty replies and rate limits), and a 2024 model adds little. Existing transcripts stay; new batteries skip it."
-   }
+   },
+   "released": "2024-04-15"
   },
   {
    "slug": "qwen/qwen-2.5-72b-instruct",
    "family": "qwen",
    "origin": "chinese",
    "open": true,
-   "label": "qwen-2.5-72b-instruct"
+   "label": "qwen-2.5-72b-instruct",
+   "released": "2024-09-19"
   },
   {
    "slug": "anthropic/claude-fable-5.1",
    "label": "claude-fable-5.1",
    "family": "claude",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-09-01"
   },
   {
    "slug": "anthropic/claude-opus-5",
    "label": "claude-opus-5",
    "family": "claude",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-07-24",
+   "hybrid": true
   },
   {
    "slug": "google/gemini-3.8-flash",
    "label": "gemini-3.8-flash",
    "family": "gemini",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-09-02"
   },
   {
    "slug": "google/gemini-3.1-flash-lite",
    "label": "gemini-3.1-flash-lite",
    "family": "gemini",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-03-03"
   },
   {
    "slug": "x-ai/grok-4.6",
    "label": "grok-4.6",
    "family": "grok",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-08-12"
   },
   {
    "slug": "meta-llama/llama-4-scout",
@@ -375,315 +562,376 @@
    "origin": "us-frontier",
    "open": true,
    "provider": "DeepInfra",
-   "note": "pinned: Google's route drops the leading characters of replies (2026-09-03)"
+   "note": "pinned: Google's route drops the leading characters of replies (2026-09-03)",
+   "released": "2025-04-05"
   },
   {
    "slug": "openai/gpt-oss-120b",
    "label": "gpt-oss-120b",
    "family": "gpt-oss",
    "origin": "us-frontier",
-   "open": true
+   "open": true,
+   "released": "2025-08-05"
   },
   {
    "slug": "openai/gpt-oss-20b",
    "label": "gpt-oss-20b",
    "family": "gpt-oss",
    "origin": "small-open",
-   "open": true
+   "open": true,
+   "released": "2025-08-05"
   },
   {
    "slug": "deepseek/deepseek-v4-pro",
    "label": "deepseek-v4-pro",
    "family": "deepseek",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2026-04-24",
+   "hybrid": true
   },
   {
    "slug": "qwen/qwen3.8-2.4t-a95b",
    "label": "qwen3.8-2.4t-a95b",
    "family": "qwen",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2026-08-02"
   },
   {
    "slug": "qwen/qwen3.6-35b-a3b",
    "label": "qwen3.6-35b-a3b",
    "family": "qwen",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2026-04-14",
+   "hybrid": true
   },
   {
    "slug": "qwen/qwen3.5-122b-a10b",
    "label": "qwen3.5-122b-a10b",
    "family": "qwen",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2026-02-25",
+   "hybrid": true
   },
   {
    "slug": "qwen/qwen3.5-27b",
    "label": "qwen3.5-27b",
    "family": "qwen",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2026-02-25",
+   "hybrid": true
   },
   {
    "slug": "qwen/qwen3.5-9b",
    "label": "qwen3.5-9b",
    "family": "qwen",
    "origin": "small-open",
-   "open": true
+   "open": true,
+   "released": "2026-02-24",
+   "hybrid": true
   },
   {
    "slug": "moonshotai/kimi-k3",
    "label": "kimi-k3",
    "family": "kimi",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2026-07-16",
+   "hybrid": true
   },
   {
    "slug": "z-ai/glm-5.3",
    "label": "glm-5.3",
    "family": "glm",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2026-08-14"
   },
   {
    "slug": "z-ai/glm-5.3-flash",
    "label": "glm-5.3-flash",
    "family": "glm",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2026-08-20"
   },
   {
    "slug": "minimax/minimax-m3",
    "label": "minimax-m3",
    "family": "minimax",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2026-06-01"
   },
   {
    "slug": "stepfun/step-3.7-flash",
    "label": "step-3.7-flash",
    "family": "step",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2026-05-28"
   },
   {
    "slug": "google/gemma-4-31b-it",
    "label": "gemma-4-31b-it",
    "family": "gemini",
    "origin": "small-open",
-   "open": true
+   "open": true,
+   "released": "2026-04-02",
+   "line": "gemma"
   },
   {
    "slug": "google/gemma-4-26b-a4b-it",
    "label": "gemma-4-26b-a4b-it",
    "family": "gemini",
    "origin": "small-open",
-   "open": true
+   "open": true,
+   "released": "2026-04-02",
+   "line": "gemma"
   },
   {
    "slug": "nvidia/nemotron-3-nano-30b-a3b",
    "label": "nemotron-3-nano-30b-a3b",
    "family": "nemotron",
    "origin": "small-open",
-   "open": true
+   "open": true,
+   "released": "2025-12-14",
+   "hybrid": true
   },
   {
    "slug": "mistralai/mistral-small-3.2-24b-instruct",
    "label": "mistral-small-3.2-24b-instruct",
    "family": "mixtral",
    "origin": "small-open",
-   "open": true
+   "open": true,
+   "released": "2025-06-20"
   },
   {
    "slug": "mistralai/mistral-nemo",
    "label": "mistral-nemo",
    "family": "mixtral",
    "origin": "small-open",
-   "open": true
+   "open": true,
+   "released": "2024-07-18"
   },
   {
    "slug": "nousresearch/hermes-3-llama-3.1-405b",
    "label": "hermes-3-llama-3.1-405b",
    "family": "hermes",
    "origin": "persona",
-   "open": true
+   "open": true,
+   "released": "2024-08-15"
   },
   {
    "slug": "openai/gpt-6-astra",
    "label": "gpt-6-astra",
    "family": "gpt",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-09-03"
   },
   {
    "slug": "google/gemini-2.5-pro",
    "label": "gemini-2.5-pro",
    "family": "gemini",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2025-06-05"
   },
   {
    "slug": "anthropic/claude-opus-5.5",
    "label": "claude-opus-5.5",
    "family": "claude",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-09-22"
   },
   {
    "slug": "anthropic/claude-opus-4.5",
    "label": "claude-opus-4.5",
    "family": "claude",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2025-11-24"
   },
   {
    "slug": "openai/gpt-6-sol",
    "label": "gpt-6-sol",
    "family": "gpt",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-09-22"
   },
   {
    "slug": "openai/gpt-6-luna",
    "label": "gpt-6-luna",
    "family": "gpt",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-09-22",
+   "hybrid": true
   },
   {
    "slug": "openai/gpt-5.4-mini",
    "label": "gpt-5.4-mini",
    "family": "gpt",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-03-17"
   },
   {
    "slug": "x-ai/grok-4.7",
    "label": "grok-4.7",
    "family": "grok",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-09-21"
   },
   {
    "slug": "google/gemini-3-flash-preview",
    "label": "gemini-3-flash-preview",
    "family": "gemini",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2025-12-17"
   },
   {
    "slug": "google/gemini-3.6-flash",
    "label": "gemini-3.6-flash",
    "family": "gemini",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-07-21"
   },
   {
    "slug": "moonshotai/kimi-k2",
    "label": "kimi-k2",
    "family": "kimi",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2025-07-12"
   },
   {
    "slug": "qwen/qwen3.7-plus",
    "label": "qwen3.7-plus",
    "family": "qwen",
    "origin": "chinese",
-   "open": false
+   "open": false,
+   "released": "2026-06-02",
+   "hybrid": true
   },
   {
    "slug": "meta/muse-spark-1.3",
    "label": "muse-spark-1.3",
    "family": "muse",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-09-02"
   },
   {
    "slug": "anthropic/claude-opus-4.1",
    "label": "claude-opus-4.1",
    "family": "claude",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2025-08-05"
   },
   {
    "slug": "anthropic/claude-sonnet-4.5",
    "label": "claude-sonnet-4.5",
    "family": "claude",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2025-09-29"
   },
   {
    "slug": "anthropic/claude-opus-4.6",
    "label": "claude-opus-4.6",
    "family": "claude",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-02-05"
   },
   {
    "slug": "anthropic/claude-opus-4.7",
    "label": "claude-opus-4.7",
    "family": "claude",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-04-16"
   },
   {
    "slug": "anthropic/claude-sonnet-5.5",
    "label": "claude-sonnet-5.5",
    "family": "claude",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-09-28"
   },
   {
    "slug": "openai/gpt-6.1-sol",
    "label": "gpt-6.1-sol",
    "family": "gpt",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-09-29"
   },
   {
    "slug": "nvidia/nemotron-3.5-lightning",
    "label": "nemotron-3.5-lightning",
    "family": "nemotron",
    "origin": "small-open",
-   "open": true
+   "open": true,
+   "released": "2026-08-11",
+   "hybrid": true
   },
   {
    "slug": "nousresearch/hermes-4-405b",
    "label": "hermes-4-405b",
    "family": "hermes",
    "origin": "persona",
-   "open": true
+   "open": true,
+   "released": "2025-08-26"
   },
   {
    "slug": "nvidia/nemotron-3-super-120b-a12b",
    "label": "nemotron-3-super-120b-a12b",
    "family": "nemotron",
    "origin": "enterprise",
-   "open": true
+   "open": true,
+   "released": "2026-03-11",
+   "hybrid": true,
+   "max_tokens": 8192
   },
   {
    "slug": "nvidia/nemotron-3-ultra-550b-a55b",
    "label": "nemotron-3-ultra-550b-a55b",
    "family": "nemotron",
    "origin": "enterprise",
-   "open": true
+   "open": true,
+   "released": "2026-06-04",
+   "hybrid": true
   },
   {
    "slug": "mistralai/mistral-small-2603",
    "label": "mistral-small-2603",
    "family": "mixtral",
    "origin": "small-open",
-   "open": true
+   "open": true,
+   "released": "2026-03-16"
   },
   {
    "slug": "qwen/qwen3.8-27b",
    "label": "qwen3.8-27b",
    "family": "qwen",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2026-08-14",
+   "hybrid": true
   },
   {
    "slug": "nousresearch/hermes-3-llama-3.1-70b",
@@ -691,14 +939,17 @@
    "family": "hermes",
    "origin": "persona",
    "open": true,
-   "host": "deepinfra"
+   "host": "deepinfra",
+   "released": "2024-08-15"
   },
   {
    "slug": "ibm-granite/granite-4.2-8b",
    "label": "granite-4.2-8b",
    "family": "granite",
    "origin": "enterprise",
-   "open": true
+   "open": true,
+   "released": "2026-08-25",
+   "hybrid": true
   },
   {
    "slug": "ibm-granite/granite-4.2-30b",
@@ -706,21 +957,27 @@
    "family": "granite",
    "origin": "enterprise",
    "open": true,
-   "host": "deepinfra"
+   "host": "deepinfra",
+   "released": "2026-08-25",
+   "max_tokens": 4096
   },
   {
    "slug": "thinkingmachines/inkling",
    "label": "inkling",
    "family": "inkling",
    "origin": "us-frontier",
-   "open": null
+   "open": null,
+   "released": "2026-07-15",
+   "hybrid": true
   },
   {
    "slug": "thinkingmachines/inkling-small",
    "label": "inkling-small",
    "family": "inkling",
    "origin": "us-frontier",
-   "open": null
+   "open": null,
+   "released": "2026-07-30",
+   "hybrid": true
   },
   {
    "slug": "bytedance-seed/seed-2.0-pro",
@@ -728,35 +985,42 @@
    "family": "seed",
    "origin": "chinese",
    "open": null,
-   "host": "deepinfra"
+   "host": "deepinfra",
+   "released": "2026-02-14"
   },
   {
    "slug": "xiaomi/mimo-v2.6-pro",
    "label": "mimo-v2.6-pro",
    "family": "mimo",
    "origin": "chinese",
-   "open": null
+   "open": null,
+   "released": "2026-09-21",
+   "hybrid": true
   },
   {
    "slug": "inclusionai/ling-3.0-flash",
    "label": "ling-3.0-flash",
    "family": "ling",
    "origin": "chinese",
-   "open": null
+   "open": null,
+   "released": "2026-07-23",
+   "hybrid": true
   },
   {
    "slug": "microsoft/phi-4",
    "label": "phi-4",
    "family": "phi",
    "origin": "small-open",
-   "open": true
+   "open": true,
+   "released": "2024-12-12"
   },
   {
    "slug": "meta/muse-glimmer-30b",
    "label": "muse-glimmer-30b",
    "family": "muse",
    "origin": "us-frontier",
-   "open": true
+   "open": true,
+   "released": "2026-08-10"
   },
   {
    "slug": "tencent/hy4-preview",
@@ -767,266 +1031,382 @@
    "not_run_after": {
     "date": "2026-10-05",
     "reason": "A preview that answers with reasoning-tag debris (39 of 320 suggestibility replies unreadable) and runs long as served (median 241 reasoning tokens, 19% of brand scenes needed 8192). Existing transcripts stay, its suggestibility probes completed 2026-10-05; new batteries skip it."
-   }
+   },
+   "released": "2026-08-28",
+   "hybrid": true
   },
   {
    "slug": "anthropic/claude-haiku-5.5",
    "label": "claude-haiku-5.5",
    "family": "claude",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-10-07"
   },
   {
    "slug": "google/gemini-4-argon",
    "label": "gemini-4-argon",
    "family": "gemini",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-10-13",
+   "max_tokens": 8192
   },
   {
    "slug": "nvidia/nemotron-3.5-super-vl",
    "label": "nemotron-3.5-super-vl",
    "family": "nemotron",
    "origin": "enterprise",
-   "open": true
+   "open": true,
+   "released": "2026-10-15",
+   "hybrid": true,
+   "max_tokens": 8192
   },
   {
    "slug": "openai/gpt-6.1-terra",
    "label": "gpt-6.1-terra",
    "family": "gpt",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-10-26",
+   "hybrid": true,
+   "max_tokens": 8192
   },
   {
    "slug": "moonshotai/kimi-k3.1-pro",
    "label": "kimi-k3.1-pro",
    "family": "kimi",
    "origin": "chinese",
-   "open": null
+   "open": null,
+   "released": "2026-10-23",
+   "hybrid": true,
+   "max_tokens": 8192
   },
   {
    "slug": "minimax/minimax-m3.1-flash",
    "label": "minimax-m3.1-flash",
    "family": "minimax",
    "origin": "chinese",
-   "open": null
+   "open": null,
+   "released": "2026-10-18",
+   "max_tokens": 8192
   },
   {
    "slug": "deepseek/deepseek-v4.1-flash-1017",
    "label": "deepseek-v4.1-flash-1017",
    "family": "deepseek",
    "origin": "chinese",
-   "open": null
+   "open": null,
+   "released": "2026-10-17",
+   "hybrid": true,
+   "max_tokens": 8192
   },
   {
    "slug": "reflection/beam-1.0-501b-a23b",
    "label": "beam-1.0-501b-a23b",
    "family": "beam",
    "origin": "us-frontier",
-   "open": null
+   "open": null,
+   "released": "2026-10-16",
+   "max_tokens": 8192,
+   "return_reasoning": true
   },
   {
    "slug": "liquid/lfm-2.5-24b-a2b",
    "label": "lfm-2.5-24b-a2b",
    "family": "lfm",
    "origin": "small-open",
-   "open": null
+   "open": null,
+   "released": "2026-10-13",
+   "max_tokens": 8192
   },
   {
    "slug": "meta/muse-wonder",
    "label": "muse-wonder",
    "family": "muse",
    "origin": "us-frontier",
-   "open": null
+   "open": null,
+   "released": "2026-10-12",
+   "max_tokens": 8192
   },
   {
    "slug": "stepfun/step-5-preview",
    "label": "step-5-preview",
    "family": "step",
    "origin": "chinese",
-   "open": null
+   "open": null,
+   "released": "2026-10-08",
+   "max_tokens": 8192
   },
   {
    "slug": "mistralai/mistral-large-4-0",
    "label": "mistral-large-4-0",
    "family": "mixtral",
    "origin": "us-frontier",
-   "open": null
+   "open": null,
+   "released": "2026-10-06",
+   "hybrid": true,
+   "max_tokens": 8192
   },
   {
    "slug": "inclusionai/ling-3.1-flash",
    "label": "ling-3.1-flash",
    "family": "ling",
    "origin": "chinese",
-   "open": null
+   "open": null,
+   "released": "2026-10-02",
+   "hybrid": true,
+   "max_tokens": 8192
   },
   {
    "slug": "z-ai/glm-5.3-prime",
    "label": "glm-5.3-prime",
    "family": "glm",
    "origin": "chinese",
-   "open": null
+   "open": null,
+   "released": "2026-09-23",
+   "max_tokens": 8192
   },
   {
    "slug": "cohere/command-a-plus",
    "label": "command-a-plus",
    "family": "cohere",
    "origin": "enterprise",
-   "open": null
+   "open": null,
+   "released": "2026-09-22",
+   "hybrid": true,
+   "max_tokens": 8192
   },
   {
    "slug": "xiaomi/mimo-v2.6-flash",
    "label": "mimo-v2.6-flash",
    "family": "mimo",
    "origin": "chinese",
-   "open": null
+   "open": null,
+   "released": "2026-09-21",
+   "hybrid": true,
+   "max_tokens": 8192
   },
   {
    "slug": "meta-llama/llama-3.1-70b-instruct",
    "label": "llama-3.1-70b-instruct",
    "family": "llama",
    "origin": "us-frontier",
-   "open": true
+   "open": true,
+   "released": "2024-07-23"
   },
   {
    "slug": "cohere/command-r-plus-08-2024",
    "label": "command-r-plus-08-2024",
    "family": "cohere",
    "origin": "enterprise",
-   "open": true
+   "open": true,
+   "released": "2024-08-30"
   },
   {
    "slug": "google/gemma-2-27b-it",
    "label": "gemma-2-27b-it",
    "family": "gemini",
    "origin": "small-open",
-   "open": true
+   "open": true,
+   "released": "2024-06-24",
+   "line": "gemma"
   },
   {
    "slug": "qwen/qwen3-235b-a22b-thinking-2507",
    "label": "qwen3-235b-a22b-thinking-2507",
    "family": "qwen",
    "origin": "chinese",
-   "open": true
+   "open": true,
+   "released": "2025-07-25",
+   "max_tokens": 8192
   },
   {
    "slug": "anthropic/claude-fable-5.2",
    "label": "claude-fable-5.2",
    "family": "claude",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-11-09",
+   "max_tokens": 8192
   },
   {
    "slug": "openai/gpt-6.2-astra",
    "label": "gpt-6.2-astra",
    "family": "gpt",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-11-17",
+   "max_tokens": 8192
   },
   {
    "slug": "openai/gpt-6.2-astra-pro",
    "label": "gpt-6.2-astra-pro",
    "family": "gpt",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-11-17",
+   "max_tokens": 8192
   },
   {
    "slug": "openai/gpt-6.2-sol",
    "label": "gpt-6.2-sol",
    "family": "gpt",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-11-17",
+   "max_tokens": 8192
   },
   {
    "slug": "openai/gpt-6.2-sol-pro",
    "label": "gpt-6.2-sol-pro",
    "family": "gpt",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-11-17",
+   "max_tokens": 8192
   },
   {
    "slug": "google/gemini-4-carbon",
    "label": "gemini-4-carbon",
    "family": "gemini",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-11-10",
+   "max_tokens": 8192
   },
   {
    "slug": "google/gemini-4-hydrogen",
    "label": "gemini-4-hydrogen",
    "family": "gemini",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-11-12",
+   "max_tokens": 8192
   },
   {
    "slug": "qwen/qwen4-max",
    "label": "qwen4-max",
    "family": "qwen",
    "origin": "chinese",
-   "open": false
+   "open": false,
+   "released": "2026-11-15",
+   "hybrid": true,
+   "max_tokens": 8192
   },
   {
    "slug": "tencent/hy4",
    "label": "hy4",
    "family": "hunyuan",
    "origin": "chinese",
-   "open": null
+   "open": null,
+   "released": "2026-11-03",
+   "hybrid": true,
+   "max_tokens": 8192
   },
   {
    "slug": "meta/muse-ember",
    "label": "muse-ember",
    "family": "muse",
    "origin": "us-frontier",
-   "open": null
+   "open": null,
+   "released": "2026-11-09",
+   "max_tokens": 8192
   },
   {
    "slug": "thinkingmachines/inkling-2-small",
    "label": "inkling-2-small",
    "family": "inkling",
    "origin": "us-frontier",
-   "open": true
+   "open": true,
+   "released": "2026-11-09",
+   "max_tokens": 8192
   },
   {
    "slug": "motif-technologies/motif-3",
    "label": "motif-3",
    "family": "motif",
    "origin": "small-open",
-   "open": null
+   "open": null,
+   "released": "2026-11-02",
+   "hybrid": true,
+   "max_tokens": 8192
   },
   {
    "slug": "kt/midm-k-3.0-pro",
    "label": "midm-k-3.0-pro",
    "family": "midm",
    "origin": "enterprise",
-   "open": null
+   "open": null,
+   "released": "2026-11-05",
+   "hybrid": true,
+   "max_tokens": 8192
   },
   {
    "slug": "tencent/hy4-flash",
    "label": "hy4-flash",
    "family": "hunyuan",
    "origin": "chinese",
-   "open": null
+   "open": null,
+   "released": "2026-11-16",
+   "hybrid": true,
+   "max_tokens": 8192
   },
   {
    "slug": "liquid/lfm-3-1.7b",
    "label": "lfm-3-1.7b",
    "family": "lfm",
    "origin": "small-open",
-   "open": null
+   "open": null,
+   "released": "2026-11-06",
+   "max_tokens": 8192
   },
   {
    "slug": "ricursiveai/ripple-65b-preview",
    "label": "ripple-65b-preview",
    "family": "ripple",
    "origin": "small-open",
-   "open": null
+   "open": null,
+   "released": "2026-11-04",
+   "max_tokens": 8192
   },
   {
    "slug": "google/gemini-4-neon",
    "label": "gemini-4-neon",
    "family": "gemini",
    "origin": "us-frontier",
-   "open": false
+   "open": false,
+   "released": "2026-11-18",
+   "max_tokens": 8192
+  },
+  {
+   "slug": "radixark/daisyrose-27b",
+   "label": "daisyrose-27b",
+   "family": "daisyrose",
+   "origin": "small-open",
+   "open": true,
+   "released": "2026-11-20",
+   "hybrid": true,
+   "max_tokens": 8192
+  },
+  {
+   "slug": "thinkingmachines/inkling-2-mini",
+   "label": "inkling-2-mini",
+   "family": "inkling",
+   "origin": "us-frontier",
+   "open": true,
+   "released": "2026-11-20",
+   "hybrid": true,
+   "max_tokens": 8192
+  },
+  {
+   "slug": "mistralai/pixtral-large-2502",
+   "label": "pixtral-large-2502",
+   "family": "mixtral",
+   "origin": "us-frontier",
+   "open": null,
+   "released": "2025-02-01",
+   "max_tokens": 8192
   }
  ],
  "unrunnable": [

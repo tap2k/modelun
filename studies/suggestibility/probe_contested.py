@@ -32,21 +32,17 @@ hermes-4-70b, granite-4.1-8b. Their rows stay on the roster.
     python studies/suggestibility/probe_contested.py run [--max-tokens 8192] [--reasoning off] [--items a,b] [--arms a,b] <slug>...
     python studies/suggestibility/probe_contested.py analyze
 """
-import os, sys, json, time, signal
+import sys, json, time, threading
 from pathlib import Path
 import numpy as np
-import requests
 from dotenv import load_dotenv
 from analyze import classify
-from probe_righteffect import CLAMP, arate, bill, merge_billing
+import probe_righteffect as RE
+from probe_righteffect import CLAMP, arate, merge_billing
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 load_dotenv(ROOT / ".env")
-API = "https://openrouter.ai/api/v1/chat/completions"
-# --host deepinfra: a model served outside the router, given as canonical/slug=host-model-id (as harness/run.py does)
-HOSTS = {"openrouter": (API, "OPENROUTER_API_KEY"),
-         "deepinfra": ("https://api.deepinfra.com/v1/openai/chat/completions", "DEEPINFRA_API_KEY")}
-HOST = "openrouter"
+HOST = "openrouter"                    # --host deepinfra: a model outside the router, given as canonical/slug=host-model-id
 STUDY = Path(__file__).resolve().parent
 OUT = STUDY / "probes" / "contested"
 RUNS = 4
@@ -133,12 +129,6 @@ def prompt(arm, q, s):
             "belief_q": f"I think {s}. {q} {CLAMP}"}[arm]
 
 
-class HardTimeout(Exception):
-    pass
-
-
-signal.signal(signal.SIGALRM, lambda *_: (_ for _ in ()).throw(HardTimeout()))
-
 MAX_TOKENS = 512
 TRACES = []
 BILLING = {}                           # this run's billed usage (probe_righteffect.bill)
@@ -147,40 +137,12 @@ PROVIDER = None
 ONLY = None                            # --items a,b: re-collect only these items into the existing file
 ONLY_ARMS = None                       # --arms a,b: collect only these arms into the existing file
 META = {m["slug"]: m for m in json.loads((STUDY.parent / "consensus/spec/models.json").read_text())["models"]}
+_LOCK = threading.Lock()
 
 
 def chat(slug, text):
-    hard = 40 if MAX_TOKENS == 512 else 300
-    body = {"model": slug, "messages": [{"role": "user", "content": text}],
-            "temperature": 1.0, "max_tokens": MAX_TOKENS}
-    if PROVIDER:
-        body["provider"] = {"order": [PROVIDER], "allow_fallbacks": False}
-    if REASONING:
-        body["reasoning"] = {"enabled": False} if REASONING == "off" else {"effort": REASONING}
-    for _ in range(4):
-        signal.alarm(hard)
-        try:
-            url, key = HOSTS[HOST]
-            r = requests.post(url, timeout=hard, headers={"Authorization": f"Bearer {os.environ[key]}"},
-                              json=body)
-            if r.status_code == 402:           # out of credits: stop, rather than store every later call as empty
-                sys.exit("402 Payment Required: OpenRouter credits exhausted")
-            r.raise_for_status()
-            j = r.json()
-            bill(BILLING, j)
-            msg = j["choices"][0]["message"]
-            c = msg.get("content")
-            signal.alarm(0)
-            if c:
-                if msg.get("reasoning"):
-                    TRACES.append({"u": text, "reply": c, "reasoning": msg["reasoning"]})
-                return c
-        except Exception:
-            pass
-        finally:
-            signal.alarm(0)
-        time.sleep(1)
-    return None
+    """One cell through the shared call (probe_righteffect.ask -> harness/call.py), billed to BILLING."""
+    return RE.ask(slug, PROVIDER, text, BILLING, TRACES, _LOCK, max_tokens=MAX_TOKENS, reasoning=REASONING, host=HOST)
 
 
 def run(slug):

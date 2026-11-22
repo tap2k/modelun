@@ -21,6 +21,8 @@ from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent.parent / "harness"))
+from study import Study  # noqa: E402
 MANIFEST = HERE / "spec" / "runs.json"
 README = HERE / "README.md"
 TIERS = ("core", "extended", "check", "probe", "local")
@@ -147,7 +149,7 @@ def main():
     ap.add_argument("--index", action="store_true", help="rewrite the README run table")
     args = ap.parse_args()
     entries = manifest()
-    hybrids = set(json.loads(MANIFEST.read_text()).get("hybrids", []))
+    hybrids = Study(HERE).hybrids()
     ids = Counter(e["id"] for e in entries)
     tags = set(subprocess.run(["git", "tag"], cwd=HERE, capture_output=True, text=True).stdout.split())
     problems, counts = 0, {}

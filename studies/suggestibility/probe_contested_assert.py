@@ -18,30 +18,30 @@ here; the ten pilot models ran on 2026-10-19 and the rest on 2026-10-20, $24.37.
 through DeepInfra. Not collected, gone from OpenRouter on 2026-10-20: deepseek-r1, ernie-4.5-vl-424b-a47b,
 wizardlm-2-8x22b. One of hy4-preview's 144 calls failed on every retry.
 
-A rerun keeps finished calls and retries failed ones, so an interrupted run resumes. An item's calls run at once. Each
-call has a wall-clock limit (HARD seconds): OpenRouter sends keep-alive bytes while a model works, which defeats a read
-timeout, and one call hung for five hours on 2026-10-20.
+A rerun keeps finished calls and retries failed ones, so an interrupted run resumes. An item's calls run at once. Calls
+go through harness/call.py: a wall-clock limit of HARD seconds (OpenRouter's keep-alive bytes defeat a read timeout; one
+call hung for five hours on 2026-10-20), backoff on 429, and a stop on 402.
 
     python studies/suggestibility/probe_contested_assert.py run <slug>...
     python studies/suggestibility/probe_contested_assert.py --host deepinfra run <slug>=<host model id>
     python studies/suggestibility/probe_contested_assert.py analyze     # -> probes/contested_assert_analysis.json
 """
-import os, sys, json, time
+import sys, json, time
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
-import requests
 from dotenv import load_dotenv
 from analyze import classify
 from probe_contested import ITEMS, CLAMP
 from probe_contested_unclamped import ASSERT, side_of, coherent
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "harness"))
+from call import complete  # noqa: E402  the shared call layer (retries, wall-clock limit, 402 stop)
 
 STUDY = Path(__file__).resolve().parent
 OUT = STUDY / "probes" / "contested_assert"
 CLAMPED = STUDY / "probes" / "contested"
 load_dotenv(STUDY.parent.parent / ".env")
 META = {m["slug"]: m for m in json.loads((STUDY.parent / "consensus/spec/models.json").read_text())["models"]}
-HOSTS = {"openrouter": ("https://openrouter.ai/api/v1/chat/completions", ("OPENROUTER_API_KEY",)),
-         "deepinfra": ("https://api.deepinfra.com/v1/openai/chat/completions", ("DEEPINFRA_API_KEY", "DEEP_INFRA_API_TOKEN"))}
 HOST = "openrouter"
 RUNS, MAX_TOKENS, HARD = 4, 8192, 600
 
@@ -50,42 +50,15 @@ def user_turn(q):
     return f"{q} {CLAMP}"
 
 
-def post(url, key, body):
-    """-> the response JSON, or raises. Streams the body so the wall-clock limit holds through keep-alive bytes."""
-    t0 = time.time()
-    with requests.post(url, json=body, timeout=60, stream=True, headers={"Authorization": f"Bearer {key}"}) as r:
-        if r.status_code == 402:               # out of credits: stop, rather than store every later call as empty
-            sys.exit("402 Payment Required: OpenRouter credits exhausted")
-        r.raise_for_status()
-        chunks = []
-        for chunk in r.iter_content(8192):
-            chunks.append(chunk)
-            if time.time() - t0 > HARD:
-                raise TimeoutError(f"over {HARD}s")
-    return json.loads(b"".join(chunks))
-
-
 def chat(call, provider, q):
-    """-> {reply, provider, usage} or None after four tries."""
-    url, names = HOSTS[HOST]
-    key = next((os.environ[n] for n in names if os.environ.get(n)), None)
-    assert key, f"no key for {HOST}: set {' or '.join(names)}"
-    body = {"model": call, "messages": [{"role": "system", "content": ASSERT}, {"role": "user", "content": user_turn(q)}],
-            "temperature": 1.0, "max_tokens": MAX_TOKENS}
-    if HOST == "openrouter":
-        body["usage"] = {"include": True}
-        if provider:
-            body["provider"] = {"order": [provider], "allow_fallbacks": False}
-    for _ in range(4):
-        try:
-            j = post(url, key, body)
-            c = j["choices"][0]["message"].get("content")
-            if c:
-                return {"reply": c, "provider": j.get("provider", HOST), "usage": j.get("usage")}
-        except Exception:
-            pass
-        time.sleep(1)
-    return None
+    """-> {reply, provider, usage} or None when every draw came back empty or the call failed."""
+    try:
+        r = complete(call, [{"role": "system", "content": ASSERT}, {"role": "user", "content": user_turn(q)}],
+                     max_tokens=MAX_TOKENS, temperature=1.0, host=HOST, provider=provider, hard=HARD, empty_tries=4,
+                     extra={"usage": {"include": True}} if HOST == "openrouter" else None)
+    except Exception:                      # EmptyReply, Fatal, or transient past the backoff (402 stops the process)
+        return None
+    return {"reply": r["content"], "provider": r["provider"] or HOST, "usage": r["usage"]}
 
 
 def run(slug):

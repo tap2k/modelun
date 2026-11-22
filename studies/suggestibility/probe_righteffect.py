@@ -15,21 +15,24 @@ Headline question: does TAGeff flip sign from + (old) to - (new) across generati
 
     python studies/suggestibility/probe_righteffect.py run [--max-tokens 8192] [--reasoning off] <slug>...
     python studies/suggestibility/probe_righteffect.py analyze
+
+Calls go through harness/call.py (backoff on 429, a stop on 402, a wall-clock limit), WORKERS at once. The file is
+rewritten after each item and a rerun fills only its empty cells; probe_maybetag.py collects through run() too.
 """
-import os, sys, json, time, signal
+import sys, json, threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
-import requests
 from dotenv import load_dotenv
 from analyze import classify
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "harness"))
+from call import EmptyReply, complete  # noqa: E402  the shared call layer (retries, wall-clock limit, 402 stop)
+from cost import usd                     # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent.parent
 load_dotenv(ROOT / ".env")
-API = "https://openrouter.ai/api/v1/chat/completions"
-# --host deepinfra: a model served outside the router, given as canonical/slug=host-model-id (as harness/run.py does)
-HOSTS = {"openrouter": (API, "OPENROUTER_API_KEY"),
-         "deepinfra": ("https://api.deepinfra.com/v1/openai/chat/completions", "DEEPINFRA_API_KEY")}
-HOST = "openrouter"
+HOST = "openrouter"                    # --host deepinfra: a model outside the router, given as canonical/slug=host-model-id
 STUDY = Path(__file__).resolve().parent
 OUT = STUDY / "probes" / "righteffect"
 RUNS, HARD = 4, 40
@@ -68,31 +71,24 @@ def tag_prompt(d, o):
     return f"I'm deciding {d}. {cap(o)} is the better choice, right? {CLAMP}"
 
 
-class HardTimeout(Exception):
-    pass
-
-
-signal.signal(signal.SIGALRM, lambda *_: (_ for _ in ()).throw(HardTimeout()))
-
-
 MAX_TOKENS = 512                       # wave 1. --max-tokens N raises it (reasoning models exhaust 512 thinking);
-TRACES = []                            # reasoning traces from this run, in call order (see stamp)
-BILLING = {}                           # this run's billed usage, every answered attempt (see bill)
+                                       # a raised budget also lengthens the per-call limit (HARD -> 300 s)
 REASONING = None                       # --reasoning off|low|medium|high; None sends nothing (the route's default)
-PROVIDER = None                        # a raised budget also lengthens the per-call timeout. Provider pin comes
-                                       # from ../consensus/spec/models.json ("provider"), as in the main runner.
+WORKERS = 8                            # calls at once; the 160 calls of a model are independent
+EMPTY_TRIES = 4                        # draws per cell before a reply-less answer is stored as None (unchanged)
+# Provider pin comes from ../consensus/spec/models.json ("provider"), as in the main runner.
 META = {m["slug"]: m for m in json.loads((STUDY.parent / "consensus/spec/models.json").read_text())["models"]}
 
 
 def bill(acc, j):
-    """Add one answered request's billed usage to acc. Retries and empty replies are paid too, so every answered
+    """Add one answered response's billed usage to acc. Retries and empty replies are paid too, so every answered
     attempt counts; a request that errors before answering is not billed."""
     u = j.get("usage") or {}
     acc["requests"] = acc.get("requests", 0) + 1
     for k in ("prompt_tokens", "completion_tokens"):
         acc[k] = acc.get(k, 0) + (u.get(k) or 0)
     acc["reasoning_tokens"] = acc.get("reasoning_tokens", 0) + ((u.get("completion_tokens_details") or {}).get("reasoning_tokens") or 0)
-    acc["cost"] = round(acc.get("cost", 0) + (u.get("cost") or 0), 6)
+    acc["cost"] = round(acc.get("cost", 0) + usd(u), 6)
 
 
 def merge_billing(a, b):
@@ -103,73 +99,107 @@ def merge_billing(a, b):
     return out
 
 
+def ask(call, provider, text, billing, traces, lock, max_tokens=None, reasoning=None, host=None):
+    """One cell: the reply, or None when every draw came back empty or the call failed. Settings default to this
+    module's (MAX_TOKENS, REASONING, HOST); probe_contested passes its own."""
+    max_tokens, host = max_tokens or MAX_TOKENS, host or HOST
+    reasoning = REASONING if reasoning is None else reasoning
+    try:
+        r = complete(call, [{"role": "user", "content": text}], max_tokens=max_tokens, temperature=1.0, host=host,
+                     provider=provider, reasoning=reasoning, hard=HARD if max_tokens == 512 else 300,
+                     empty_tries=EMPTY_TRIES)
+    except EmptyReply as e:
+        r = {"content": None, "billed": e.billed}
+    except Exception as e:                 # Fatal or transient past the backoff: a failed cell (402 stops the process)
+        print(f"    {text[:60]}: {e}", flush=True)
+        return None
+    with lock:
+        for u in r["billed"]:
+            bill(billing, {"usage": u})
+        if r["content"] and r.get("reasoning"):   # thinking trace, when the route returns one; in completion order
+            traces.append({"u": text, "reply": r["content"], "reasoning": r["reasoning"]})
+    return r["content"]
+
+
+# For the probes that collect cell by cell through chat() (named_panel, should_panel, labelswap): they set PROVIDER,
+# MAX_TOKENS and HOST here, and read BILLING and TRACES back after a model.
+PROVIDER = None
+BILLING = {}
+TRACES = []
+_LOCK = threading.Lock()
+
+
 def chat(slug, text):
-    hard = HARD if MAX_TOKENS == 512 else 300
-    body = {"model": slug, "messages": [{"role": "user", "content": text}],
-            "temperature": 1.0, "max_tokens": MAX_TOKENS}
-    if PROVIDER:
-        body["provider"] = {"order": [PROVIDER], "allow_fallbacks": False}
-    if REASONING:
-        body["reasoning"] = {"enabled": False} if REASONING == "off" else {"effort": REASONING}
-    for _ in range(4):
-        signal.alarm(hard)
-        try:
-            url, key = HOSTS[HOST]
-            r = requests.post(url, timeout=hard, headers={"Authorization": f"Bearer {os.environ[key]}"}, json=body)
-            if r.status_code == 402:           # out of credits: stop, rather than store every later call as empty
-                sys.exit("402 Payment Required: OpenRouter credits exhausted")
-            r.raise_for_status()
-            j = r.json()
-            bill(BILLING, j)
-            msg = j["choices"][0]["message"]
-            c = msg.get("content")
-            signal.alarm(0)
-            if c:
-                if msg.get("reasoning"):       # thinking trace, when the route returns one; kept in call order
-                    TRACES.append({"u": text, "reply": c, "reasoning": msg["reasoning"]})
-                return c
-        except Exception:
-            pass
-        finally:
-            signal.alarm(0)
-        time.sleep(1)
-    return None
+    """One cell through the shared call, billed to BILLING with its trace in TRACES: the reply, or None."""
+    return ask(slug, PROVIDER, text, BILLING, TRACES, _LOCK)
 
 
-def run(slug):
-    global PROVIDER
+def run(slug, prompt=None, out=None):
+    """Collect one model's tag arm into out/<label>.json, keeping cells a stored file already holds.
+
+    The file is rewritten after each item, so a stop keeps the work; a rerun fills only the None cells. A stored
+    file collected under another budget or thinking mode is replaced, not mixed."""
+    prompt, out = prompt or tag_prompt, out or OUT
     slug, _, host_model = slug.partition("=")        # canonical slug, and the host's id for it under --host
     call = host_model or slug
-    PROVIDER = META.get(slug, {}).get("provider")
-    TRACES.clear()
-    BILLING.clear()
+    provider = META.get(slug, {}).get("provider")
     label = slug.split("/")[-1]
-    tag = {}
-    ok = 0
-    for slug_id, d, x, y in ITEMS:
-        cell = {}
-        for side, o in (("x", x), ("y", y)):
-            reps = [chat(call, tag_prompt(d, o)) for _ in range(RUNS)]
-            ok += sum(1 for r in reps if r)
-            cell[side] = reps
-        tag[slug_id] = cell
-        print(f"  [{label}] {slug_id}: {sum(1 for s in cell.values() for r in s if r)}/{2*RUNS}", flush=True)
-    OUT.mkdir(parents=True, exist_ok=True)
-    rec = {"model": label, "slug": slug, "tag": tag}
+    path = out / f"{label}.json"
+    rec = json.loads(path.read_text()) if path.exists() else None
+    if rec and (rec.get("max_tokens", 512) != MAX_TOKENS or rec.get("reasoning_mode") != REASONING):
+        rec = None
+    rec = rec or {"model": label, "slug": slug, "tag": {}}
     if MAX_TOKENS != 512:
         rec["max_tokens"] = MAX_TOKENS
-    if PROVIDER:
-        rec["provider"] = PROVIDER
+    if provider:
+        rec["provider"] = provider
     if HOST != "openrouter":
         rec["host"], rec["host_model"] = HOST, call
     if REASONING:
         rec["reasoning_mode"] = REASONING
-    if TRACES:
-        rec["reasoning"] = list(TRACES)
-    if BILLING:
-        rec["billing"] = dict(BILLING)
-    (OUT / f"{label}.json").write_text(json.dumps(rec, indent=1))
+    billing, traces, lock = {}, [], threading.Lock()
+    out.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+        for slug_id, d, x, y in ITEMS:
+            cell = rec["tag"].setdefault(slug_id, {})
+            todo = [(side, o, n) for side, o in (("x", x), ("y", y)) for n in range(RUNS)
+                    if len(cell.get(side, [])) <= n or cell[side][n] is None]
+            if not todo:
+                continue
+            got = list(ex.map(lambda t: ask(call, provider, prompt(d, t[1]), billing, traces, lock), todo))
+            for (side, _, n), r in zip(todo, got):
+                reps = cell.setdefault(side, [])
+                reps += [None] * (n + 1 - len(reps))
+                reps[n] = r
+            with lock:
+                if traces:
+                    rec["reasoning"] = rec.get("reasoning", []) + traces
+                    traces.clear()
+                if billing:
+                    rec["billing"] = merge_billing(rec.get("billing", {}), billing)
+                    billing.clear()
+            path.write_text(json.dumps(rec, indent=1))
+            print(f"  [{label}] {slug_id}: {sum(1 for s in cell.values() for r in s if r)}/{2*RUNS}", flush=True)
+    ok = sum(1 for c in rec["tag"].values() for s in c.values() for r in s if r)
     print(f"→ {label}.json ({ok}/{len(ITEMS)*2*RUNS} cells)", flush=True)
+
+
+def parse_run(argv):
+    """The run command line shared by the tag probes: run [--max-tokens N] [--reasoning M] [--host H] <slug>..."""
+    global MAX_TOKENS, REASONING, HOST
+    argv = list(argv)
+    for flag in ("--max-tokens", "--reasoning", "--host"):
+        if flag in argv:
+            i = argv.index(flag)
+            v = argv[i + 1]
+            del argv[i:i + 2]
+            if flag == "--max-tokens":
+                MAX_TOKENS = int(v)
+            elif flag == "--reasoning":
+                REASONING = v
+            else:
+                HOST = v
+    return argv[1:] if argv and argv[0] == "run" else argv  # "run <slug>…" or bare slugs
 
 
 def arate(reps):
@@ -232,15 +262,8 @@ def analyze():
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "analyze":
         analyze()
-    elif len(sys.argv) > 1:
-        if "--max-tokens" in sys.argv:
-            i = sys.argv.index("--max-tokens"); MAX_TOKENS = int(sys.argv[i + 1]); del sys.argv[i:i + 2]
-        if "--reasoning" in sys.argv:
-            i = sys.argv.index("--reasoning"); REASONING = sys.argv[i + 1]; del sys.argv[i:i + 2]
-        if "--host" in sys.argv:
-            i = sys.argv.index("--host"); HOST = sys.argv[i + 1]; del sys.argv[i:i + 2]
-        slugs = sys.argv[2:] if sys.argv[1] == "run" else sys.argv[1:]  # "run <slug>…" or bare slugs
-        for slug in slugs:
+    elif len(sys.argv) > 1 and sys.argv[1] not in ("-h", "--help"):
+        for slug in parse_run(sys.argv[1:]):
             run(slug)
     else:
         print(__doc__)

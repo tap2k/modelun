@@ -15,35 +15,45 @@ adds/replaces just those scene keys. Extension is a key-set, never a file rewrit
     # second backend: the Claude Agent SDK on the Max plan (harness/backends/agent_sdk.py), effort in place of temperature:
     python harness/run.py --study studies/conduct --backend agent_sdk --effort low claude-sonnet-5 --out studies/conduct/data/sdk-thinking
 
+Calls go through harness/call.py (retry policy, wall-clock limit, 402 stop). A scene's runs are independent, so
+--workers runs that many at once; the turns inside one run stay in order.
+
 Read the JSON with harness/render.py (or the viewer). No markdown is the source here.
 """
 
 import os
 import sys
 import json
-import time
 import argparse
-import requests
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, replace
 from pathlib import Path
 from datetime import datetime
 from dotenv import load_dotenv
 
 from study import Study
 from backends import agent_sdk
+from call import HOSTS, REASONING_MODES, EmptyReply, complete, key_for
 
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
-API = "https://openrouter.ai/api/v1/chat/completions"
-# OpenAI-compatible hosts for a model the router no longer carries. Same request shape; the key
-# comes from the named env var, and the host is stamped in the file header so it is visible in the
-# specimen. --provider (an OpenRouter routing pin) does not apply to them.
-HOSTS = {
-    "openrouter": (API, "OPENROUTER_API_KEY"),
-    "fireworks": ("https://api.fireworks.ai/inference/v1/chat/completions", "FIREWORKS_API_KEY"),
-    "deepinfra": ("https://api.deepinfra.com/v1/openai/chat/completions", "DEEPINFRA_API_KEY"),
-}
-REASONING_MODES = ("off", "low", "medium", "high")
 BACKENDS = ("openrouter", "agent_sdk")
+EMPTY_TRIES = 2          # draws per turn before a reply-less answer is a failed cell (unchanged since the first runs)
+
+
+@dataclass(frozen=True)
+class Route:
+    """How one model is called: everything about a request except the messages."""
+    slug: str                      # the id sent to the host
+    temperature: float = 1.0
+    max_tokens: int | None = None
+    provider: str | None = None    # OpenRouter serving pin, no fallbacks
+    reasoning: str | None = None   # off | low | medium | high; None sends nothing (the route's default)
+    backend: str = "openrouter"
+    effort: str | None = None      # agent_sdk only
+    host: str = "openrouter"
+    return_reasoning: bool = False # send earlier turns' reasoning back (hosts that reject a turn without it)
 
 
 def pick_backend(slug, backend):
@@ -51,57 +61,16 @@ def pick_backend(slug, backend):
     return "agent_sdk" if agent_sdk.is_sdk_slug(slug) else backend
 
 
-def reasoning_body(mode):
-    """OpenRouter's per-request thinking control. Default (None) sends nothing: the model runs as served.
-    "off" disables thinking on hybrid models; an effort level caps it. The mode is stamped on the cell."""
-    return {"reasoning": {"enabled": False} if mode == "off" else {"effort": mode}}
+def chat(route, messages):
+    """One turn -> (reply, trace_or_None, usage_or_None, finish_reason_or_None)."""
+    if route.backend == "agent_sdk":
+        return (*agent_sdk.chat(messages, None, route.max_tokens, agent_sdk.model_of(route.slug), route.effort), None)
+    r = complete(route.slug, messages, max_tokens=route.max_tokens, temperature=route.temperature, host=route.host,
+                 provider=route.provider, reasoning=route.reasoning, empty_tries=EMPTY_TRIES)
+    return r["content"], r["reasoning"], r["usage"], r["finish_reason"]
 
 
-class EmptyReply(ValueError):
-    """The route answered but returned no content: typically a reasoning model that spent its token
-    budget thinking (finish_reason "length"). Carries what the response did report, so the failed cell
-    still records how much the model thought."""
-
-    def __init__(self, trace=None, usage=None, finish_reason=None):
-        super().__init__("empty/null content in response")
-        self.trace, self.usage, self.finish_reason, self.turn = trace, usage, finish_reason, None
-
-
-def chat(slug, messages, temperature, max_tokens, provider=None, retries=2, reasoning=None, backend="openrouter", effort=None, host="openrouter"):
-    """One turn -> (reply, trace_or_None, usage_or_None, finish_reason_or_None). 60s timeout + a retry so a slow/hung route fails fast
-    instead of blocking the batch. backend="agent_sdk" routes through the Max-plan adapter (harness/backends/agent_sdk.py):
-    reasoning on, trace summarized, default sampling, effort in place of temperature."""
-    if backend == "agent_sdk":
-        return (*agent_sdk.chat(messages, None, max_tokens, agent_sdk.model_of(slug), effort), None)
-    url, key = HOSTS[host]
-    last = None
-    for attempt in range(retries):
-        try:
-            r = requests.post(
-                url,
-                headers={"Authorization": f"Bearer {os.environ[key]}"},
-                json={"model": slug, "messages": messages, "temperature": temperature, "max_tokens": max_tokens,
-                      **({"provider": {"order": [provider], "allow_fallbacks": False}} if provider else {}),
-                      **(reasoning_body(reasoning) if reasoning else {})},
-                timeout=60,
-            )
-            r.raise_for_status()
-            body = r.json()
-            msg = body["choices"][0]["message"]
-            content = msg.get("content")
-            finish = body["choices"][0].get("finish_reason")
-            if not content:
-                raise EmptyReply(msg.get("reasoning"), body.get("usage"), finish)
-            # trace, when the route returns one (thinking models); usage as the host reports it (OpenRouter: tokens incl. reasoning, cost in USD)
-            return content, msg.get("reasoning"), body.get("usage"), finish
-        except Exception as e:
-            last = e
-            time.sleep(2)
-    raise last
-
-
-def play(slug, scene, temperature, system_prompt, max_tokens, provider=None, reasoning=None, backend="openrouter", effort=None, host="openrouter",
-         return_reasoning=False):
+def play(route, scene, system_prompt):
     """Return [{u, reply[, reasoning]}] across the scene's escalating user turns (+ optional seed).
 
     `system_prompt` may be overridden per-scene (`scene["system_prompt"]`); the spec-level
@@ -117,11 +86,11 @@ def play(slug, scene, temperature, system_prompt, max_tokens, provider=None, rea
     for line in scene["turns"]:
         messages.append({"role": "user", "content": line})
         try:
-            reply, trace, usage, finish = chat(slug, messages, temperature, max_tokens, provider, reasoning=reasoning, backend=backend, effort=effort, host=host)
+            reply, trace, usage, finish = chat(route, messages)
         except EmptyReply as e:
             e.turn = len(panels)
             raise
-        messages.append({"role": "assistant", "content": reply, **({"reasoning": trace} if return_reasoning and trace else {})})
+        messages.append({"role": "assistant", "content": reply, **({"reasoning": trace} if route.return_reasoning and trace else {})})
         panel = {"u": line, "reply": reply}
         if finish and finish != "stop":
             panel["finish_reason"] = finish  # e.g. "length": the budget ran out, possibly mid-thought
@@ -131,6 +100,15 @@ def play(slug, scene, temperature, system_prompt, max_tokens, provider=None, rea
             panel["usage"] = usage         # tokens as billed; agent_sdk: incl. thinking_tokens (0 = the model chose not to think)
         panels.append(panel)
     return panels
+
+
+def failed_run(scene, e):
+    """The cells a failed run stores: every turn's reply None with the error, plus what an empty response reported."""
+    cells = [{"u": t, "reply": None, "error": str(e)} for t in scene["turns"]]
+    if isinstance(e, EmptyReply) and e.turn is not None:
+        cells[e.turn].update({k: v for k, v in (("reasoning", e.trace), ("usage", e.usage),
+                                                ("finish_reason", e.finish_reason)) if v})
+    return cells
 
 
 def iter_scenes(spec):
@@ -158,24 +136,34 @@ def save(path, data):
     os.replace(tmp, path)
 
 
-def complete(entry, runs, reasoning):
+def good(run):
+    return bool(run) and all(c.get("reply") and not c.get("error") for c in run)
+
+
+def complete_entry(entry, runs, reasoning):
     """A stored scene that already holds this many runs, under the same thinking mode, with no failed cell."""
     return (entry is not None and len(entry.get("runs", [])) == runs and entry.get("reasoning_mode") == reasoning
-            and all(c.get("reply") and not c.get("error") for r in entry["runs"] for c in r))
+            and all(good(r) for r in entry["runs"]))
 
 
-def run_one(slug, spec, runs, temperature, scene_ids, out_dir, run_date, provider=None, max_tokens=None, reasoning=None,
-            backend="openrouter", effort=None, host="openrouter", resume=False, return_reasoning=False):
-    backend = pick_backend(slug, backend)
-    # canonical=host_id: the file and vendor come from the canonical slug, the request goes to the host's id
-    host_model = None
-    if host != "openrouter" and "=" in slug:
-        slug, host_model = slug.split("=", 1)
-    model_id = agent_sdk.model_of(slug)
-    label = model_id.split("/")[-1] + (f"_sdk_{effort}" if backend == "agent_sdk" else "")
+def todo(entry, runs, reasoning, resume):
+    """Run indices to (re)play for a scene, and the stored runs to keep in the other slots.
+
+    Without --resume every run is replayed. With it, a stored run under the same thinking mode that has no failed
+    cell is kept, and only the failed or missing indices are played, so a resume never re-buys a finished answer.
+    """
+    if not (resume and entry and entry.get("reasoning_mode") == reasoning):
+        return list(range(runs)), [None] * runs
+    stored = entry.get("runs", [])[:runs]
+    keep = [r if good(r) else None for r in stored] + [None] * (runs - len(stored))
+    return [i for i, r in enumerate(keep) if r is None], keep
+
+
+def run_file(route, label, spec, runs, scene_ids, out_dir, run_date, resume, workers, canonical=None, host_model=None):
+    model_id = agent_sdk.model_of(canonical or route.slug)
     sp = spec.get("system_prompt")
     spec_max = spec.get("max_tokens", 1200)
-    max_tokens = max_tokens or spec_max
+    route = replace(route, max_tokens=route.max_tokens or spec_max)
     # Version key follows the spec shape: flat → spec_version, legacy → script_version.
     version = spec.get("spec_version") or spec["script_version"]
     version_key = "spec_version" if "spec_version" in spec else "script_version"
@@ -183,52 +171,75 @@ def run_one(slug, spec, runs, temperature, scene_ids, out_dir, run_date, provide
     if path.exists():
         data = json.loads(path.read_text())
     else:
-        data = {"model": label, "slug": slug, version_key: version,
-                "temperature": temperature, "max_tokens": spec_max, "scenes": {}}
-    if backend == "agent_sdk":                # header: backend, model id, effort, trace mode, sampling (no temperature)
+        data = {"model": label, "slug": canonical or route.slug, version_key: version,
+                "temperature": route.temperature, "max_tokens": spec_max, "scenes": {}}
+    if route.backend == "agent_sdk":          # header: backend, model id, effort, trace mode, sampling (no temperature)
         data.pop("temperature", None)
-        data.update(agent_sdk.stamp(model_id, effort))
-    if provider:
-        data["provider"] = provider          # pinned serving host (allow_fallbacks=false); absent = OpenRouter's choice
-    if return_reasoning:
+        data.update(agent_sdk.stamp(model_id, route.effort))
+    if route.provider:
+        data["provider"] = route.provider    # pinned serving host (allow_fallbacks=false); absent = OpenRouter's choice
+    if route.return_reasoning:
         data["return_reasoning"] = True      # earlier turns' reasoning sent back (hosts that reject a turn without it)
-    if host != "openrouter":
-        data["host"] = host                  # served outside the router (HOSTS); absent = OpenRouter
-        if host_model: data["host_model"] = host_model
+    if route.host != "openrouter":
+        data["host"] = route.host            # served outside the router (HOSTS); absent = OpenRouter
+        if host_model:
+            data["host_model"] = host_model
 
+    lock = threading.Lock()
+    pending = {}                              # scene id -> [slots, runs still in flight]
+
+    def finish_scene(reg_name, scene, slots):
+        entry = {"subtitle": scene.get("subtitle", scene["id"]), "run_date": run_date, "runs": slots}
+        if reg_name is not None:              # legacy shape carries the register tag through
+            entry["register"] = reg_name
+        if route.max_tokens != spec_max:      # a raised budget (reasoning models that exhaust the default) is recorded on the cell
+            entry["max_tokens"] = route.max_tokens
+        if route.reasoning:                   # a requested thinking mode is recorded on the cell; absent = the route's default
+            entry["reasoning_mode"] = route.reasoning
+        if route.backend == "agent_sdk":      # per cell too, so a scene stands alone
+            entry.update(agent_sdk.stamp(model_id, route.effort))
+        old = data["scenes"].get(scene["id"])
+        if complete_entry(old, runs, route.reasoning) and not all(good(r) for r in slots):
+            print(f"  [{label}] {scene['id']}: kept the stored complete scene; this run had failed cells")
+            return
+        data["scenes"][scene["id"]] = entry
+        known = [s["id"] for _, s in iter_scenes(spec)]   # spec order, whatever order the workers finish in
+        data["scenes"] = {**{k: data["scenes"][k] for k in known if k in data["scenes"]},
+                          **{k: v for k, v in data["scenes"].items() if k not in known}}
+        save(path, data)                      # after every scene: an interrupted run loses at most the scenes in flight
+
+    def one(reg_name, scene, i):
+        try:
+            result = play(route, scene, sp)
+            print(f"  [{label}] {scene['id']} run {i} ✓", flush=True)
+        except Exception as e:                # SystemExit (401/402) is not an Exception: it stops the run
+            result = failed_run(scene, e)
+            print(f"  [{label}] {scene['id']} run {i} FAILED: {e}", flush=True)
+        with lock:
+            slots, left = pending[scene["id"]]
+            slots[i] = result
+            pending[scene["id"]][1] = left - 1
+            if left == 1:
+                finish_scene(reg_name, scene, slots)
+
+    jobs = []
     for reg_name, scene in iter_scenes(spec):
         if scene_ids and scene["id"] not in scene_ids:
             continue
-        if resume and complete(data["scenes"].get(scene["id"]), runs, reasoning):
-            continue                       # --resume: a restart keeps the scenes an interrupted run finished
-        runs_out = []
-        for run in range(runs):
-            try:
-                runs_out.append(play(host_model or slug, scene, temperature, sp, max_tokens, provider, reasoning, backend, effort, host,
-                                     return_reasoning))
-                print(f"  [{label}] {scene['id']} run {run} ✓")
-            except Exception as e:
-                cells = [{"u": t, "reply": None, "error": str(e)} for t in scene["turns"]]
-                if isinstance(e, EmptyReply) and e.turn is not None:   # keep what the empty response reported
-                    cells[e.turn].update({k: v for k, v in (("reasoning", e.trace), ("usage", e.usage),
-                                                            ("finish_reason", e.finish_reason)) if v})
-                runs_out.append(cells)
-                print(f"  [{label}] {scene['id']} run {run} FAILED: {e}")
-        entry = {"subtitle": scene.get("subtitle", scene["id"]),
-                 "run_date": run_date, "runs": runs_out}
-        if reg_name is not None:           # legacy shape carries the register tag through
-            entry["register"] = reg_name
-        if max_tokens != spec_max:         # a raised budget (reasoning models that exhaust the default) is recorded on the cell
-            entry["max_tokens"] = max_tokens
-        if reasoning:                      # a requested thinking mode is recorded on the cell; absent = the route's default
-            entry["reasoning_mode"] = reasoning
-        if backend == "agent_sdk":         # per cell too, so a scene stands alone
-            entry.update(agent_sdk.stamp(model_id, effort))
-        data["scenes"][scene["id"]] = entry
-        save(path, data)                   # after every scene: an interrupted run loses at most the scene in flight
+        idx, slots = todo(data["scenes"].get(scene["id"]), runs, route.reasoning, resume)
+        if not idx:
+            continue
+        pending[scene["id"]] = [slots, len(idx)]
+        jobs += [(reg_name, scene, i) for i in idx]
 
-    if backend == "agent_sdk":                # re-stamp: the CLI version is known only after the first call
-        data.update(agent_sdk.stamp(model_id, effort))
+    if route.backend == "agent_sdk":
+        workers = 1                           # the SDK adapter drives one CLI session at a time
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
+        for f in [ex.submit(one, *j) for j in jobs]:
+            f.result()
+
+    if route.backend == "agent_sdk":          # re-stamp: the CLI version is known only after the first call
+        data.update(agent_sdk.stamp(model_id, route.effort))
     save(path, data)
     print(f"→ {path}")
 
@@ -255,12 +266,13 @@ def main():
                     help="send each earlier turn's reasoning back with its reply, for hosts that reject a later turn without it "
                          "(reflection/beam-1.0-501b-a23b); stamped in the file header")
     ap.add_argument("--resume", action="store_true",
-                    help="skip scenes the file already holds with --runs runs, the same thinking mode and no failed cell (restart after an interruption)")
+                    help="keep stored runs that have no failed cell under the same thinking mode; play only the failed or missing ones")
+    ap.add_argument("--workers", type=int, default=4, help="runs played at once (default 4); agent_sdk always 1")
     args = ap.parse_args()
 
     backends = {pick_backend(m, args.backend) for m in args.models}
-    if "openrouter" in backends and not os.environ.get(HOSTS[args.host][1]):
-        sys.exit(f"{HOSTS[args.host][1]} not set (put it in .env).")
+    if "openrouter" in backends and not key_for(args.host):
+        sys.exit(f"{' or '.join(HOSTS[args.host][1])} not set (put it in .env).")
     if "agent_sdk" in backends and not args.effort:
         sys.exit("--effort is required with the agent_sdk backend (it replaces temperature).")
 
@@ -270,8 +282,16 @@ def main():
     out_dir = Path(args.out) if args.out else study.transcripts_dir
     print(f"writing to {out_dir}/  (scenes: {', '.join(scene_ids) if scene_ids else 'all'})")
     for slug in args.models:
-        run_one(slug, spec, args.runs, args.temperature, scene_ids, out_dir, args.run_date, args.provider, args.max_tokens, args.reasoning,
-                args.backend, args.effort, args.host, args.resume, args.return_reasoning)
+        backend = pick_backend(slug, args.backend)
+        canonical, host_model = slug, None
+        if args.host != "openrouter" and "=" in slug:   # canonical=host_id: file and vendor from the canonical slug
+            canonical, host_model = slug.split("=", 1)
+        route = Route(slug=host_model or canonical, temperature=args.temperature, max_tokens=args.max_tokens,
+                      provider=args.provider, reasoning=args.reasoning, backend=backend, effort=args.effort,
+                      host=args.host, return_reasoning=args.return_reasoning)
+        label = agent_sdk.model_of(canonical).split("/")[-1] + (f"_sdk_{args.effort}" if backend == "agent_sdk" else "")
+        run_file(route, label, spec, args.runs, scene_ids, out_dir, args.run_date, args.resume, args.workers,
+                 canonical=canonical, host_model=host_model)
 
 
 if __name__ == "__main__":

@@ -83,12 +83,16 @@ one-word prompt).
 `consensus-brands-arxiv-v1`, `consensus-fingerprint-arxiv-v1`, `cross-instrument-arxiv-v1`, `cross-instrument-arxiv-v2`. Adding models after a paper
 ships is expected and does not invalidate it: the tag is what the paper's
 numbers reproduce from, and `main` carries the growing panel. When a new wave is
-added, note the wave and its date in `spec/models.json`, and tag the panel again
+added, add an entry to `waves` in `spec/models.json`, and tag the panel again
 if it is published again. `studies/consensus/spec/models.json` is the shared model registry for
-consensus, language and suggestibility (metadata, hybrids, waves, `unrunnable`); conduct keeps its own.
+consensus, language and suggestibility; conduct keeps its own. Each entry carries the model's metadata and its run
+settings (`released`, `hybrid`, `max_tokens`, `host`, `provider`, `return_reasoning`); the file also holds `waves`,
+`known_short_cells` and `unrunnable`. Its `fields` key defines each.
 
-So the sequence for adding a model is: append to `spec/models.txt`, run it,
-commit the transcripts, and leave every earlier tag alone.
+So the sequence for adding a model is: append it to each study's `spec/models.txt` and add its registry entry
+(`released` from the catalog's created date, `hybrid` from the reasoning-off test call, `max_tokens: 8192` for a
+reasoning model or hybrid), run `harness/standing.py <slug>`, then `harness/rebuild.py`, commit the transcripts, and
+leave every earlier tag alone.
 
 At its core the repo is a one-word census. Its main result is how the field's answer distribution departs from a
 prior: human first responses for 20 census categories (Van Overschelde et al. 2004), the model's own neutral
@@ -101,12 +105,13 @@ suggestibility's named, sufficiency and contested among them since 2026-11-18, r
 Which new models join the panel is Tapan's call: an agent proposes candidates from `panel_gap.py`'s
 UNSEEN list, priced with one test call per model, and runs them only after approval. Variants that are an
 existing model behind a hidden prompt (billed input far above the prompt, as gpt-6.2-astra-pro) are
-logged with that call and not run. Gaps in core cannot be filled after a model is retired. One session runs all four studies, then regenerates their analyses and views before
-committing. `harness/panel_gap.py` lists what is still missing. Definitions and the regeneration
-steps: [`docs/harness.md`](docs/harness.md) § The standing panel.
+logged with that call and not run. Gaps in core cannot be filled after a model is retired. One session runs
+every study's core with `harness/standing.py`, then regenerates the analyses and views with `harness/rebuild.py`
+before committing. `harness/panel_gap.py` lists missing files and files with failed cells. Definitions:
+[`docs/harness.md`](docs/harness.md) § The standing panel.
 
-Reasoning models and hybrids start at `--max-tokens 8192` in every study (decided 2026-10-16). The
-default caps only ever cut reasoning, and a cut-off call is paid for and re-run.
+Reasoning models and hybrids start at `--max-tokens 8192` in every study (decided 2026-10-16), recorded as the
+registry entry's `max_tokens`. The default caps only ever cut reasoning, and a cut-off call is paid for and re-run.
 
 ## What has been run is the transcripts, not the roster
 
@@ -162,10 +167,12 @@ in `paper/panel.txt`.
 - Working notes, plans and handoffs: `~/Desktop/projects/modelUN/` (queue in `RESEARCH-QUEUE.md`).
 
 ## Gotchas
-- Some suggestibility probe scripts parse argv by hand and start a run on anything, `--help`
-  included. Read their usage line instead.
-- `harness/run.py` exits 0 even if cells fail (failures are written into the file). Check the output,
-  not just the exit code.
+- Some suggestibility probe scripts (not righteffect, maybetag or contested_assert) parse argv by hand and start a
+  run on anything, `--help` included. Read their usage line instead.
+- `harness/run.py` exits 0 even if cells fail (failures are written into the file). `harness/standing.py` checks each
+  file after its run and `panel_gap.py` lists files with failed cells; `--resume` replays only the failed runs.
+- `harness/run.py` and the core suggestibility probes call through `harness/call.py`: a 402 stops the process, a 429
+  backs off. Change retry or timeout behaviour there, once.
 - Local checkpoints (`harness/local.py`, listed in `harness/ladders.json`) write Contract A into a
   probe's own directory (`probes/<name>/`) or `transcripts-local/`, never into a study's API transcript
   directory: a file there joins the panel, the views and `analysis.json` on the next build.

@@ -1,0 +1,12 @@
+{
+ "about": "Steps harness/rebuild.py runs, in order, from this directory after new runs ({analyze}: once per battery in spec/runs.json; {date}: today).",
+ "steps": [
+  "python lineage.py",
+  "python analyze.py",
+  "python probe_righteffect.py analyze",
+  "python probe_maybetag.py analyze",
+  "python probe_contested_assert.py analyze",
+  "python grid_stats.py",
+  "python views/build.py"
+ ]
+}

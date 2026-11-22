@@ -28,7 +28,9 @@ from analyze import answers, load                            # noqa: E402
 import probe_clamp                                           # noqa: E402
 
 NONE = B.NO_PICK
-HYB = json.loads((HERE / "spec/runs.json").read_text())["hybrids"]
+sys.path.insert(0, str(HERE.parent.parent / "harness"))
+from study import Study  # noqa: E402
+HYB = sorted(Study(HERE).hybrids())   # the registry entries marked hybrid (spec/runs.json "hybrids")
 DIRS = {e["id"]: e["dir"] for e in json.loads((HERE / "spec/runs.json").read_text())["runs"]}
 
 

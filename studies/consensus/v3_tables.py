@@ -26,7 +26,9 @@ from analyze import analyze, answers, against, load  # noqa: E402
 
 V3 = "combined"
 FAMILY = {e["label"]: e["family"] for e in json.loads((HERE / "spec/models.json").read_text())["models"]}
-HYBRIDS = json.loads((HERE / "spec/runs.json").read_text())["hybrids"]
+sys.path.insert(0, str(HERE.parent.parent / "harness"))
+from study import Study  # noqa: E402
+HYBRIDS = sorted(Study(HERE).hybrids())   # the registry entries marked hybrid (spec/runs.json "hybrids")
 
 
 def v2_panel():

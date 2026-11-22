@@ -66,18 +66,31 @@ class Study:
         return sorted(p for p in self.transcripts_dir.glob("*.json")
                       if p.name not in ("markers.json", "store.json"))
 
+    def runs_doc(self):
+        f = self.root / "spec" / "runs.json"
+        return json.loads(f.read_text()) if f.exists() else None
+
+    def hybrids(self):
+        """Labels of the models that owe this study's off arms: spec/runs.json ``hybrids``, either a list or
+        ``{"from": <registry path, relative to the study>}``, which reads the registry entries marked ``hybrid``."""
+        doc = self.runs_doc() or {}
+        h = doc.get("hybrids", [])
+        if isinstance(h, dict):
+            reg = json.loads((self.root / h["from"]).read_text())
+            return {m["label"] for m in reg["models"] if m.get("hybrid")}
+        return set(h)
+
     def standing(self, tiers=("core",)):
         """The study's standing directories: spec/runs.json entries at the given tiers. Core (the one-word census,
         release day) is owed by every panel model; extended runs only when Tapan asks (2026-10-29), so callers
         pass it explicitly.
 
         Each entry gains ``owed_by``: "hybrids" for an off arm or a hybrids-only entry, which
-        only the file's ``hybrids`` list owes, else "panel". A study without the file has none.
+        only the study's hybrids (``hybrids()``) owe, else "panel". A study without the file has none.
         """
-        f = self.root / "spec" / "runs.json"
-        if not f.exists():
+        doc = self.runs_doc()
+        if doc is None:
             return [], set()
-        doc = json.loads(f.read_text())
         runs = [dict(e, owed_by="hybrids" if e.get("arm") == "off" or e.get("models") == "hybrids" else "panel")
                 for e in doc["runs"] if e.get("tier") in tiers]
-        return runs, set(doc.get("hybrids", []))
+        return runs, self.hybrids()

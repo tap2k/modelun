@@ -50,6 +50,7 @@ EXTRA = {
     "llama-3.1-70b-instruct": ("Llama", -1),  # 2024-07-23, appended 2026-10-29
     "llama-3.3-70b-instruct": ("Llama", 0), "llama-4-maverick": ("Llama", 1), "llama-4-scout": ("Llama", 1),
     "mixtral-8x22b-instruct": ("Mistral", 0), "mistral-nemo": ("Mistral", 1),
+    "pixtral-large-2502": ("Mistral", 1.5),  # 2025-02, between nemo and small 3.2; appended 2026-11-22
     "mistral-small-3.2-24b-instruct": ("Mistral", 2), "mistral-small-2603": ("Mistral", 3), "mistral-large-4-0": ("Mistral", 4),
     "kimi-k2": ("Kimi", 0), "kimi-k2.5": ("Kimi", 1), "kimi-k3": ("Kimi", 2), "kimi-k3.1-pro": ("Kimi", 3),
     "glm-4.7": ("GLM", 0), "glm-5.3": ("GLM", 1), "glm-5.3-flash": ("GLM", 1), "glm-5.3-prime": ("GLM", 1),
@@ -58,3 +59,28 @@ EXTRA = {
     "gemma-3-27b-it": ("Gemma", 0), "gemma-4-26b-a4b-it": ("Gemma", 1), "gemma-4-31b-it": ("Gemma", 1),
     "hermes-3-llama-3.1-405b": ("Hermes", 0), "hermes-3-llama-3.1-70b": ("Hermes", 0), "hermes-4-405b": ("Hermes", 1),
 }
+
+
+def check():
+    """Pairs within a lineage whose generation order contradicts the registry's release dates
+    (../consensus/spec/models.json ``released``). The indices are kept by hand because published tags pin the
+    release-order test that reads them; this keeps them from drifting from the dates."""
+    import json
+    from pathlib import Path
+    reg = json.loads((Path(__file__).resolve().parent.parent / "consensus/spec/models.json").read_text())["models"]
+    released = {m["label"]: m.get("released") for m in reg}
+    out = []
+    lines = {}
+    for m, (f, g) in {**FAM, **EXTRA}.items():
+        lines.setdefault(f, []).append((g, released.get(m), m))
+    for f, ms in sorted(lines.items()):
+        for ga, da, a in ms:
+            for gb, db, b in ms:
+                if ga < gb and da and db and da > db:
+                    out.append(f"{f}: {a} (gen {ga}, {da}) after {b} (gen {gb}, {db})")
+    return out
+
+
+if __name__ == "__main__":
+    bad = check()
+    print("\n".join(bad) if bad else "lineage.py generation order agrees with the registry's release dates")

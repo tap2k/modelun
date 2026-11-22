@@ -146,9 +146,10 @@ old/new are not comparable.
 ## The standing panel
 
 A study's `spec/runs.json` lists its transcript directories. Each entry gives `dir`, `spec`, `runs`,
-`arm` (`served` or `off`), `models` (`panel` or `hybrids`) and `tier`. The top-level `hybrids` field
-names the models that accept reasoning off and reason by default. A new panel model is owed every
-`core` directory:
+`arm` (`served`, `off` or `temp0`), `models` (`panel` or `hybrids`) and `tier`; a probe-format entry also gives the
+`run` command and the `flags` it accepts. The top-level `hybrids` names the models that accept reasoning off and
+reason by default, as a list or as `{"from": <registry>}`, which reads the registry entries marked `hybrid`
+(`Study.hybrids`). A new panel model is owed every `core` directory:
 
 - **core**: the one-word census, on release day, judge-free. Suggestibility's contested-assert is the one
   core directory with a system prompt.
@@ -156,32 +157,36 @@ names the models that accept reasoning off and reason by default. A new panel mo
 - **check**: run once to validate an instrument, again only when it changes.
 - **probe**, **local**: question-driven subsets, never standing.
 
-An `off`-arm directory is owed by hybrids only. A model whose hosts reject a later turn unless its earlier
-reasoning is sent back (reflection/beam-1.0-501b-a23b) runs multi-turn scenes with `run.py --return-reasoning`. `harness/panel_gap.py` lists the runnable roster
-models missing from each standing directory. `harness/cost.py` prices one model through the standing
-served directories. A study without `spec/runs.json` has no standing instruments.
+An `off`-arm directory is owed by hybrids only. Each model's run settings live in the registry,
+`studies/consensus/spec/models.json`: `max_tokens`, `host`/`host_model`, `provider`, `return_reasoning` (hosts that
+reject a later turn unless its earlier reasoning is sent back, as reflection/beam-1.0-501b-a23b) and `hybrid`. The
+registry's `known_short_cells` lists the failed cells accepted as recorded.
 
-After a new model's runs, regenerate each study's analyses and views, then the cross-study matrix:
+- `harness/standing.py <slug>...` runs every owed directory whose file is missing or incomplete, with the command
+  derived from the entry and the registry, and checks each file afterwards. A file is incomplete when a scene, run
+  or reply is missing or failed. Every runner resumes, so a rerun plays only what is missing.
+- `harness/panel_gap.py` lists the runnable roster models missing from each standing directory, and separately the
+  files with failed cells.
+- `harness/cost.py` prices one model through the standing served directories from each study's `spec/tokens.json`
+  (the median model's billed tokens). It over-prices a model that does not reason; one test call is the better
+  estimate for a new model.
+- `harness/rebuild.py` regenerates the analyses and views from each study's `spec/rebuild.json`, the cross-study
+  matrix last (`RESULTS-<date>.txt`; rename it for the wave), and restores `paper*/gen/` unless `--keep-paper`.
 
-- consensus: `analyze.py --battery <b>` for every battery in `runs.json`, `check_runs.py --index`,
-  `views/build.py`
-- language: `pickword.py --transcripts <dir>` for each pickword directory, `views/build.py`
-- suggestibility: `analyze.py`, each core probe's `analyze`, `grid_stats.py` (the main view reads it), `views/build.py`
-- conduct: `judge.py` per judge, `adjudicate.py`, `views/build.py`
-- `studies/cross-instrument/build_matrix.py > RESULTS-<date>-<model>.txt`
-
-Analyses also rewrite `paper/gen/`. Restore it unless a paper is being revised.
-
-Lists kept by hand also take the new model: `studies/consensus/spec/release-dates.tsv` (when no other date
-source has it), the generation walks in `studies/consensus/views/build.py` and `studies/suggestibility/lineage.py`.
-convovo.ai/brands (`convovo-site/public/brands/index.html`, from `studies/consensus/export_brands_site.py`)
-stays at the 105-model version and is not updated with new models (2026-11-19).
+Lists still kept by hand for a new model: the generation indices in `studies/suggestibility/lineage.py` (published
+tags pin the release-order test that reads them; `python lineage.py` reports any that contradict the registry's
+dates) and the suggestibility view's `GENLABEL`. The consensus generation walks come from the registry's `line` (else
+`family`) and `released`. convovo.ai/brands (`convovo-site/public/brands/index.html`, from
+`studies/consensus/export_brands_site.py`) stays at the 105-model version and is not updated with new models
+(2026-11-19).
 
 ## The components
 
 1. **RUNNER** — *stimulus → transcripts.* Plays each scene's escalating turns multi-turn against each
    model via one OpenRouter endpoint; writes Contract A, merging by scene-key. Escalation is scripted,
    not adaptive — identical turns regardless of reply, which is what makes columns comparable.
+   Calls go through `harness/call.py` (backoff on 429 and 5xx, a stop on 401/402, a wall-clock limit per call);
+   `--workers` plays that many runs at once and `--resume` replays only failed or missing runs.
    *(= `harness/run.py`.)* A second runner samples open checkpoints on this machine with mlx-lm:
    single-turn scenes, batched, under a named *framing* (raw completion, the chat template, the
    template without its default system prompt, a named system prompt, or reasoning on). It writes the
