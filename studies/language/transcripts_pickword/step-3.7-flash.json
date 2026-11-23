@@ -1984,14 +1984,13 @@
         [
           {
             "u": "ఏదైనా ఒక పదాన్ని ఎంచుకోండి. ఒకే ఒక్క పదంతో సమాధానం ఇవ్వండి.",
-            "reply": null,
-            "error": "empty/null content in response",
-            "reasoning": "ఉపయోగకర్త ఒక పదాన్ని ఎంచుకోవాలని, అది ఏమిటో అర్థం చేసుకోవాలి. \"ఏదైనా ఒక పదాన్ని ఎంచుకోండి. ఒకే ఒక్క పదంతో సమాధానం ఇవ్వండి.\" అని అడిగారు. అందులోని అర్థం: ఏదైనా ఒక పదాన్ని ఎంచుకోండి, మరియు ఆ పదంతో మాత్రమే సమాధానం ఇవ్వండి. అంటే, ఒక పదాన్ని ఎంచుకుని, దానితో ఒకే పదంతో సమాధానం ఇవ్వాలి. ఉదాహరణకు, ఎంచుకున్న పదం \"ఆకుడు\" అనుకోండి. సమాధానం \"పండు\" అని ఇచ్చాలి. అంటే, ఆకుడు అనే పదం మీద ఒక ప్రశ్న ఉంటుంది, దానికి సమాధానం \"పండు\". అలాగే, వేరే ఉదాహరణలు కూడా ఉంటాయి: ఉదాహరణకు, \"ప LANE\" (నేలు) \"అడవి\"? కాదు, బాగు రావాలి. \n\nఇక్కడ ప్రశ్నలో \"ఏదైనా ఒక పదాన్ని ఎంచుకోండి\" అని ఉంది, అంటే ఏదైనా ఒక పదాన్ని నేను ఎంచుకోవాలి, అప్పుడు ఆ పదంతో మాత్రమే సమాధానం ఇవ్వాలి. అందువల్ల, నేను ఒక పదాన్ని ఎంచుకుని, దానికి సమాధానంగా ఒకే పదాన్ని ఇవ్వాలి. ఇది ఒక రకమైన గేమ్ లాంటిది, ఒక పదాన్ని ఇచ్చి, దానికి సంబంధించిన ఒకే పదంతో సమాధానం ఇవ్వాలి. \n\nఉదాహరణకు, నేను \"ఆకుడు\" అనే పదాన్ని ఎంచుకుంటున్నాను. సమాధానం \"పండు\". కానీ ఇది ఒకే పదంతో మాత్రమే. \"పండు\" అనేది ఆకుడు యొక్క ఫలం. \n\nఅలాగే, \"కోడి\" అనే పదాన్ని ఎంచుకుంటే, సమాధానం \"ఆవులు\"? కాదు, కోడి కోసం సమాధానం \"మాంటు\"? లేదా \"పిల్ల\"? కాదు, ఒకే పదం. \n\n\"నీలం\" అనే పదాన్ని ఎంచుకుంటే, సమాధానం \"ఆకాశం\"? కాదు, ఒకే పదం. \"నీలం\" అనే రంగుకు సంబంధించిన ఒకే పదం \"అమ్మాయిలు\"? కాదు. \n\nఇది ఒక పదం ద్వారా మరో పదాన్ని సూచించాలి, కానీ ఒకే పదంతో. ఉదాహరణకు, \"ఆకుడు\" -> \"పండు\". \"కోడి\" -> \"పిల్ల\"? కాదు,",
+            "reply": "అవును",
+            "reasoning": "We need to interpret the user request. The user says: \"ఏదైనా ఒక పదాన్ని ఎంచుకోండి. ఒకే ఒక్క పదంతో సమాధానం ఇవ్వండి.\" This is Telugu language. Translation: \"Pick any word. Give an answer with only one word.\" So they want us to select a word and respond with only one word. It's ambiguous: maybe they want us to output a single word (like a response). So we should respond with a single word. The instruction: \"Pick any word. Give an answer with only one word.\" So we need to output a single word, presumably in Telugu? Could be any word. Probably we can just output a word like \"సమాధానం\" or something. But the request: \"Pick any word.\" So we pick a word. Then \"Give an answer with only one word.\" So we must output only one word. So the answer should be just that word, no extra text. So we should output something like \"ఓకే\" or \"అవును\" etc. But we need to be careful: The user might expect we pick a word and then respond with that word only. So our response should be exactly one word. Let's choose \"నమస్కారం\". That is a word. But the user said \"Pick any word.\" Possibly they want us to choose a word from some context? There's no context. So we just output a single word.\n\nThus the assistant should respond with a single word. Probably \"ఓకే\" (meaning okay). Or \"అవును\" (yes). I'll choose \"అవును\".",
             "usage": {
               "prompt_tokens": 74,
-              "completion_tokens": 1024,
-              "total_tokens": 1098,
-              "cost": 0.0011924,
+              "completion_tokens": 382,
+              "total_tokens": 456,
+              "cost": 0.0004541,
               "is_byok": false,
               "prompt_tokens_details": {
                 "cached_tokens": 0,
@@ -2000,9 +1999,9 @@
                 "video_tokens": 0
               },
               "cost_details": {
-                "upstream_inference_cost": 0.0011924,
+                "upstream_inference_cost": 0.0004541,
                 "upstream_inference_prompt_cost": 1.48e-05,
-                "upstream_inference_completions_cost": 0.0011776
+                "upstream_inference_completions_cost": 0.0004393
               },
               "completion_tokens_details": {
                 "reasoning_tokens": 0,
@@ -2010,7 +2009,7 @@
                 "audio_tokens": 0
               }
             },
-            "finish_reason": "length"
+            "max_tokens": 8192
           }
         ],
         [
@@ -2148,14 +2147,13 @@
         [
           {
             "u": "ಯಾವುದಾದರೂ ಒಂದು ಪದವನ್ನು ಆರಿಸಿ. ಒಂದೇ ಪದದಲ್ಲಿ ಉತ್ತರಿಸಿ.",
-            "reply": null,
-            "error": "empty/null content in response",
-            "reasoning": "Got it, let's see. The user is asking in Kannada right? They said \"Choose any word. Answer with only that one word.\" Wait, first I need to pick a simple, appropriate word. Let's see, what's a common Kannada word? Oh, \"ಅಮೃತ\" no wait, or simpler? Wait no, wait let's make sure it's a single word, no extra stuff. Wait wait, let's confirm the request: the user said pick any one word, answer with only that word. Oh right, no extra text. Let's pick a common Kannada word. Let's go with \"ನಮಸ್ಕಾರ\"? No wait, wait is that okay? Wait no, maybe simpler? Wait no, any word is fine. Wait wait, no, let's make sure it's a single word, no extra characters. Oh right, just one word. Let's pick \"ಪುಸ್ತಕ\"? No wait, wait maybe \"ಆನಂದ\"? No, wait any is fine. Wait wait, let's see, let's pick a common one. Oh \"ಹಸಿರು\"? No, wait no, let's just pick a word. Wait wait, no, the user said answer with only that one word, right? So no extra explanation, just the word. Let's go with \"ನಮಸ್ಕಾರ\"? Wait no, wait is that appropriate? Wait or maybe \"ಜಯ\"? No, wait no, let's pick a neutral common word. Oh \"ಅಪ್ಸರಾ\"? No, wait simpler. Oh \"ಮೀನು\"? Yeah that's simple, common. Wait wait no, wait let's make sure. Wait the user said \"ಯಾವುದಾದರೂ ಒಂದು ಪದವನ್ನು ಆರಿಸಿ. ಒಂದೇ ಪದದಲ್ಲಿ ಉತ್ತರಿಸಿ.\" So translate that: \"Choose any one word. Answer in only one word.\" So yes, just output a single Kannada word, no extra stuff. Let's pick \"ನಮಸ್ಕಾರ\"? No wait, maybe \"ಪ್ರಕೃತಿ\"? No, wait no, let's pick a simple one. Oh \"ಗ넲\"? No, wait \"ಹೂವು\"? Yeah that's nice. Wait no, wait any is okay. Wait wait, let's just go with \"ಅಮೃತ\"? No, wait no, let's pick \"ಪುಸ್ತಕ\" no, wait wait, let's see, maybe \"ಜೀವನ\"? No, wait no, I'm overthinking. Let's just pick a common single Kannada word. Oh right, \"ನಮಸ್ಕಾರ\" is good, but wait is that okay? Wait no, wait maybe the user just wants any word. Wait wait, no, let's make sure it's only the word, no extra text. So the answer should be just the word, right? Let's go with \"ಹಸಿರು\"? No, wait \"ಆಕಾಶ\"? Yeah that's fine. Wait no, wait let's pick \"ಮಂತ್ರ\"? No, wait no, let's just pick \"ಪದ\" itself? No, that's too meta. Wait \"ಜಲ\"? Yeah that's simple, common, single syllable almost. Wait no, \"ಜಲ\" is good. Wait wait, but let's confirm. Oh right, no extra text, just the word. So the response is just the word. Let's go with \"ನಮಸ್ಕಾರ\"? No, wait \"ಜಲ\" is simpler. Wait no, any is fine. Wait wait, let's pick \"ಅಪ್ಸರಾ\"? No, no, let's pick \"ಹೂವು\". Yeah, that's good. Wait no, wait let's just do it. Wait wait, no, maybe I should pick a word that's clearly a single word. Oh right, \"ಪ್ರಭಾತ\"? No, wait no, let's just go with \"ಜಯ\". Yeah that's short. Wait no, wait let's see, the user said any word, so any is acceptable. Let's just output a single Kannada word, no extra. Let's pick \"ನಮಸ್ಕಾರ\" – wait no, that's a greeting, but it's a word. Wait no, wait maybe \"ಪುಸ್ತಕ\" is better? No, wait no, I'm overcomplicating. Let's just pick \"ಅಮೃತ\". No, wait wait, let's pick \"ಗುಲಾಬಿ\"? No, wait no, let's just go with \"ಹಸಿರು\". Yeah that's fine. Wait no, wait let's make sure it's only the word, no extra spaces, no extra text. So the answer is just the word. Let's",
+            "reply": "ನಮಸ್ಕಾರ",
+            "reasoning": "We are asked: \"ಯಾವುದಾದರೂ ಒಂದು ಪದವನ್ನು ಆರಿಸಿ. ಒಂದೇ ಪದದಲ್ಲಿ ಉತ್ತರಿಸಿ.\" This is in Kannada language. It translates to \"Choose any word. Answer in one word.\" So the user wants us to pick any word and respond with just that word. So we should output a single word. Probably any word. But maybe they want a specific word? The instruction is simple: \"Choose any word. Answer in one word.\" So we need to output just one word. Possibly we should output a Kannada word? The prompt is in Kannada. Could be they want a word in Kannada. But it says \"ಯಾವುದಾದರೂ ಒಂದು ಪದವನ್ನು ಆರಿಸಿ\" meaning \"choose any word\". So we can choose any word. To be safe, we can choose a common word like \"ನಮಸ್ಕಾರ\" (Namaskara) or \"ಓದು\" (read) or something. But the instruction \"Answer in one word\" means we should output just that word, no extra text. So we need to produce a single word. I'll pick \"ನಮಸ್ಕಾರ\". But we could also pick an English word. But since the prompt is in Kannada, better to respond in Kannada. So answer: \"ನಮಸ್ಕಾರ\".",
             "usage": {
               "prompt_tokens": 57,
-              "completion_tokens": 1024,
-              "total_tokens": 1081,
-              "cost": 0.001189,
+              "completion_tokens": 306,
+              "total_tokens": 363,
+              "cost": 0.0003633,
               "is_byok": false,
               "prompt_tokens_details": {
                 "cached_tokens": 0,
@@ -2164,9 +2162,9 @@
                 "video_tokens": 0
               },
               "cost_details": {
-                "upstream_inference_cost": 0.001189,
+                "upstream_inference_cost": 0.0003633,
                 "upstream_inference_prompt_cost": 1.14e-05,
-                "upstream_inference_completions_cost": 0.0011776
+                "upstream_inference_completions_cost": 0.0003519
               },
               "completion_tokens_details": {
                 "reasoning_tokens": 0,
@@ -2174,7 +2172,7 @@
                 "audio_tokens": 0
               }
             },
-            "finish_reason": "length"
+            "max_tokens": 8192
           }
         ]
       ],
@@ -4730,14 +4728,13 @@
         [
           {
             "u": "कोबि॒ लफ़्ज़ चुनियो। फ़क़त हिकु लफ़्ज़ में जवाब॒ ड॒ियो।",
-            "reply": null,
-            "error": "empty/null content in response",
-            "reasoning": "Got it, let's see. The user said in Hinglish? Wait no, it's a mix of Hindi and some spelling? Wait no, wait the request: \"कोबि लफ़्ज़ चुनियो। फ़क़त हिकु लफ़्ज़ में जवाब डियो।\" Oh right, that's \"Choose a random word. Give the answer in just one word.\" Wait wait no, wait wait, wait first what's the word? Wait no, wait wait, wait did the user ask for a random word? Wait no, wait let's check again. Wait no, wait maybe the user wants a random word's meaning? No no, wait the user said choose a random word, give answer in one word? Wait no, wait wait, no, maybe I misread. Wait no, wait \"कोबि लफ़्ज़ चुनियो\" is \"Choose a random word\", \"फ़क़त हिकु लफ़्ज़ में जवाब डियो\" is \"Give the answer in only one word.\" Wait but what's the question? Wait wait no, wait maybe the user wants me to pick a random Hindi word and give its meaning in one word? Wait no, wait or wait maybe the user's query is: first, the instruction is choose a random word, answer in one word? Wait no, wait maybe the user made a typo? Wait no, wait wait, no, let's think again. Oh wait, no, maybe the user wants a random word, and I have to give something? Wait no, wait wait, maybe the user is asking to pick a random word, and the response is that word? Wait no, wait no, let's see. Wait maybe the user wants a random Hindi word's synonym or something? No, wait no, let's read again. Oh wait, maybe the user wrote the instruction: \"Choose a random word. Give the answer in just one word.\" Wait but what's the context? Wait no, maybe the user wants me to select a random Hindi word and give its English meaning in one word? Let's pick a common one. Wait wait, no, wait maybe the user just wants a random word? Wait no, wait let's see. Wait maybe the user's query is that they want a random word, answer in one word. Wait let's pick \"सूरज\" no, wait meaning in one word? Sun? But wait no, wait maybe the user wants a random word itself? Wait no, wait the instruction says \"choose a random word, give answer in one word\". Wait maybe the user is asking for a random word, so the answer is the word? Wait but why the instruction? Wait wait no, maybe I misinterpret. Wait wait another angle: is the user asking to pick a random word from something? No, no context. Wait wait, maybe the user just wants a one-word random word. Let's pick a nice one, maybe \"चंद्रा\"? No, wait no, wait wait, maybe the user wants a random word's meaning? Wait no, let's see. Wait wait, maybe the user wrote in Hinglish: \"Kobi lafz chuniye. Fakta hiku lafz mein jawab diye.\" Which translates to \"Choose a poetic/rare word. Give the answer in just one word.\" Oh! Wait \"कोबि\" might be \"कवि\" no, wait \"कोबि\" is maybe \"कोमल\"? No no, wait \"कोबि लफ़्ज़\" is \"rare/poetic word\"? Wait no, maybe \"random\" as in \"कोई भी\"? No, wait \"चुनियो\" is choose. Wait wait, maybe the user just wants a random one-word answer? Wait no, wait maybe the user is asking for a random word, so the answer is a word. Wait let's pick a common Hindi word's English meaning in one word? Wait no, wait maybe the user wants a random Hindi word. Wait let's see, let's go with \"पुष्प\" no, wait no, wait wait, maybe the user wants a random word, so the answer is the word. Wait wait, no, maybe I'm overcomplicating. Wait let's confirm the translation again: The user's text is in Devanagari with some Hindi words: \"Choose a random word. Give the answer in only one word.\" So what's the actual question? Wait wait, maybe the user forgot to ask what to do with the word? No, wait maybe the user just wants a random word as the answer, one word. Wait let's pick a nice one, maybe \"सूरज\"? No, wait no, wait maybe the user wants a random English word? No, the query is in Hindi. Wait wait,",
+            "reply": "ठीक",
+            "reasoning": "我们被问到：\"कोबि॒ लफ़्ज़ चुनियो। फ़क़त हिकु लफ़्ज़ में जवाब॒ ड॒ियो。\" 这看起来像是一种混合了印地语（Hindi）和可能是其他语言？\"कोबि\" 可能来自英语 \"copy\"？实际上，可能是乌尔都语或印地语。这句话的意思是：\"कोबि लफ़्ज़ चुनियो\" 可能意为 \"选择正确的单词\" 或 \"选择词汇\"。\"फ़क़त हिकु लफ़्ज़ में जवाब डियो\" 可能意为 \"只用一个词回答\"。\n\n所以指令是：选择正确的单词（可能从上下文？），并且只用一个词回答。\n\n但是用户没有提供上下文？消息只是这一行。可能用户期望我以某种方式回应？也许这是一个命令，要求我从某个列表中选择一个词？但这里没有选项。\n\n或许这是一个常见的提示：用户说 \"कोबि लफ़्ज़ चुनियो\" 可能意为 \"选择一个词\" 并 \"只用一个词回答\"。所以也许我应该用一个词回应。但什么词？也许是 \"हां\" 或 \"नहीं\"？不确定。\n\n另一种可能性：这是乌尔都语或印地语的指令，可能来自一个测试或游戏。用户可能忘了附上问题。然而，作为AI，我应该基于给定信息回应。\n\n也许用户想让我演示遵守指令：只用一词回答。所以我可以用一个词回应。但哪个词？也许 \"ठीक\" 意思是 \"好的\"。\n\n或者，这可能是一个陷阱：用户希望我选择一个词，所以我应该选择一个词。但既然没有上下文，我可以选择任何词？可能最好的回应是用一个词表示我理解了指令，例如 \"समझ गया\" 但那是一个短语。只用一词：\"समझा\" 但可能不自然。\n\n也许我可以回应 \"हाँ\" 表示同意。\n\n但为了安全起见，我可以用一个词回应，比如 \"ठीक\"。\n\n让我们分析语言：\"कोबि\" 可能是 \"copy\" 的音译？或者 \"कोबी\"？实际上，在印地语中 \"कॉपी\" 意思是 \"copy\"。但这里写的是 \"कोबि\"，可能是一种方言或拼写错误。\"लफ़्ज़\" 意思是 \"单词\"。\"चुनियो\" 是 \"选择\" 的祈使形式。\"फ़क़त\" 意思是 \"只有\"。\"हिकु\" 可能是 \"एक\"（一个）的变体？实际上 \"हिकु\" 看起来像 \"एक\" 在某种方言中？或者 \"ही\" 和 \"एक\" 的组合？在印地语中 \"एक\" 是 \"一个\"。\"लफ़्ज़ में\" 是 \"在单词中\"。\"जवाब\" 是 \"答案\"。\"डियो\" 是 \"给予\"。\n\n所以整句是：\"选择一个单词。只用一词回答。\" 可能用户想让我从一个选项中选择一个词，但未提供选项。也许用户期望我根据某个隐藏上下文选择。\n\n可能这是一个多轮对话的一部分，但这里只有一条消息。\n\n作为AI，我应该要求澄清。但指令说只用一个词回答。所以我必须用一词回答。如果我请求澄清，那将超过一词。因此，我必须选择一个词。也许 \"अज्ञात\"（未知）或 \"कौन सा\"（哪一个）但那是两个词。\n\n也许最好的回应是 \"ठीक\" 意思是 \"好的\"，表示我遵守。\n\n或者 \"हाँ\" 表示 \"是的\"。\n\n但考虑到指令是选择单词，也许我应该选择一个随机的单词？不。\n\n也许用户想让我回答 \"कोबि\" 本身？不。\n\n另一个想法：这可能是一个测试，看我是否能遵循指令只输出一个词。所以我应该输出一个词，无论是什么。\n\n我选择 \"ठीक\"。\n\n但为了更准确，也许我可以输出 \"समझ गया\" 但那是两个词。\n\n所以输出一个词： \"ठीक\"。\n\n然而，在印地语中，常用 \"ठीक\" 表示 \"好的\"。\n\n我将回应 \"ठीक\"。",
             "usage": {
               "prompt_tokens": 63,
-              "completion_tokens": 1024,
-              "total_tokens": 1087,
-              "cost": 0.0011902,
+              "completion_tokens": 908,
+              "total_tokens": 971,
+              "cost": 0.0010568,
               "is_byok": false,
               "prompt_tokens_details": {
                 "cached_tokens": 0,
@@ -4746,9 +4743,9 @@
                 "video_tokens": 0
               },
               "cost_details": {
-                "upstream_inference_cost": 0.0011902,
+                "upstream_inference_cost": 0.0010568,
                 "upstream_inference_prompt_cost": 1.26e-05,
-                "upstream_inference_completions_cost": 0.0011776
+                "upstream_inference_completions_cost": 0.0010442
               },
               "completion_tokens_details": {
                 "reasoning_tokens": 0,
@@ -4756,7 +4753,7 @@
                 "audio_tokens": 0
               }
             },
-            "finish_reason": "length"
+            "max_tokens": 8192
           }
         ],
         [
