@@ -122,8 +122,10 @@ def command(root: Path, entry: dict, slug: str, meta: dict) -> list:
     argv = shlex.split(entry["run"])
     argv[0] = sys.executable if argv[0] == "python" else argv[0]
     flags = entry.get("flags", [])
-    if "--max-tokens" in flags and meta.get("max_tokens"):
-        argv += ["--max-tokens", str(meta["max_tokens"])]
+    f = root / entry["dir"] / f"{slug.split('/')[-1]}.json"
+    budget = json.loads(f.read_text()).get("max_tokens", 512) if f.exists() else meta.get("max_tokens")
+    if "--max-tokens" in flags and budget:   # a stored file is filled under its own budget, not replaced
+        argv += ["--max-tokens", str(budget)]
     if "--host" in flags and meta.get("host"):
         argv += ["--host", meta["host"]]
     return argv + [call_slug]

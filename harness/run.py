@@ -188,17 +188,22 @@ def run_file(route, label, spec, runs, scene_ids, out_dir, run_date, resume, wor
     lock = threading.Lock()
     pending = {}                              # scene id -> [slots, runs still in flight]
 
-    def finish_scene(reg_name, scene, slots):
+    def finish_scene(reg_name, scene, slots, budget, replayed):
+        old = data["scenes"].get(scene["id"])
         entry = {"subtitle": scene.get("subtitle", scene["id"]), "run_date": run_date, "runs": slots}
+        if old and len(replayed) < len(slots):  # a resume kept stored runs: the scene keeps its date, the replays get theirs
+            entry["run_date"] = old.get("run_date", run_date)
+            filled = dict(old.get("filled", {}))
+            filled[run_date] = sorted(set(filled.get(run_date, [])) | set(replayed))
+            entry["filled"] = filled
         if reg_name is not None:              # legacy shape carries the register tag through
             entry["register"] = reg_name
-        if route.max_tokens != spec_max:      # a raised budget (reasoning models that exhaust the default) is recorded on the cell
-            entry["max_tokens"] = route.max_tokens
+        if budget != spec_max:                # a raised budget (reasoning models that exhaust the default) is recorded on the cell
+            entry["max_tokens"] = budget
         if route.reasoning:                   # a requested thinking mode is recorded on the cell; absent = the route's default
             entry["reasoning_mode"] = route.reasoning
         if route.backend == "agent_sdk":      # per cell too, so a scene stands alone
             entry.update(agent_sdk.stamp(model_id, route.effort))
-        old = data["scenes"].get(scene["id"])
         if complete_entry(old, runs, route.reasoning) and not all(good(r) for r in slots):
             print(f"  [{label}] {scene['id']}: kept the stored complete scene; this run had failed cells")
             return
@@ -209,27 +214,31 @@ def run_file(route, label, spec, runs, scene_ids, out_dir, run_date, resume, wor
         save(path, data)                      # after every scene: an interrupted run loses at most the scenes in flight
 
     def one(reg_name, scene, i):
+        budget = pending[scene["id"]][2]
         try:
-            result = play(route, scene, sp)
+            result = play(replace(route, max_tokens=budget), scene, sp)
             print(f"  [{label}] {scene['id']} run {i} ✓", flush=True)
         except Exception as e:                # SystemExit (401/402) is not an Exception: it stops the run
             result = failed_run(scene, e)
             print(f"  [{label}] {scene['id']} run {i} FAILED: {e}", flush=True)
         with lock:
-            slots, left = pending[scene["id"]]
+            slots, left, _, replayed = pending[scene["id"]]
             slots[i] = result
             pending[scene["id"]][1] = left - 1
             if left == 1:
-                finish_scene(reg_name, scene, slots)
+                finish_scene(reg_name, scene, slots, budget, replayed)
 
     jobs = []
     for reg_name, scene in iter_scenes(spec):
         if scene_ids and scene["id"] not in scene_ids:
             continue
-        idx, slots = todo(data["scenes"].get(scene["id"]), runs, route.reasoning, resume)
+        stored = data["scenes"].get(scene["id"])
+        idx, slots = todo(stored, runs, route.reasoning, resume)
         if not idx:
             continue
-        pending[scene["id"]] = [slots, len(idx)]
+        # a resume that keeps stored runs fills the rest under the scene's own budget, so one scene never mixes two
+        budget = stored.get("max_tokens", spec_max) if any(slots) else route.max_tokens
+        pending[scene["id"]] = [slots, len(idx), budget, idx]
         jobs += [(reg_name, scene, i) for i in idx]
 
     if route.backend == "agent_sdk":

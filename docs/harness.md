@@ -62,7 +62,8 @@ never rewrites the file.
   "provider": "DeepInfra",           // optional: serving host pinned via run.py --provider (no fallbacks); absent = router's choice
   "scenes": {
     "<scene_id>": {
-      "run_date": "YYYY-MM-DD",
+      "run_date": "YYYY-MM-DD",     // when the scene was first collected
+      "filled": {"YYYY-MM-DD": [1]}, // optional: runs a --resume replayed later, by date
       "max_tokens": 8192,           // optional: only when run.py --max-tokens raised the budget for this scene
       "reasoning_mode": "off",      // optional: only when run.py --reasoning requested a thinking mode; absent = the route's default
       "runs": [                       // 1..N samples of THE SAME stimulus; default length 1
@@ -164,7 +165,8 @@ registry's `known_short_cells` lists the failed cells accepted as recorded.
 
 - `harness/standing.py <slug>...` runs every owed directory whose file is missing or incomplete, with the command
   derived from the entry and the registry, and checks each file afterwards. A file is incomplete when a scene, run
-  or reply is missing or failed. Every runner resumes, so a rerun plays only what is missing.
+  or reply is missing or failed. Every runner resumes, so a rerun plays only what is missing, under the budget the
+  stored file or scene was collected at.
 - `harness/panel_gap.py` lists the runnable roster models missing from each standing directory, and separately the
   files with failed cells.
 - `harness/cost.py` prices one model through the standing served directories from each study's `spec/tokens.json`
@@ -186,7 +188,7 @@ dates) and the suggestibility view's `GENLABEL`. The consensus generation walks 
    model via one OpenRouter endpoint; writes Contract A, merging by scene-key. Escalation is scripted,
    not adaptive — identical turns regardless of reply, which is what makes columns comparable.
    Calls go through `harness/call.py` (backoff on 429 and 5xx, a stop on 401/402, a wall-clock limit per call);
-   `--workers` plays that many runs at once and `--resume` replays only failed or missing runs.
+   `--workers` plays that many runs at once and `--resume` replays only failed or missing runs, at the scene's stored `max_tokens`.
    *(= `harness/run.py`.)* A second runner samples open checkpoints on this machine with mlx-lm:
    single-turn scenes, batched, under a named *framing* (raw completion, the chat template, the
    template without its default system prompt, a named system prompt, or reasoning on). It writes the

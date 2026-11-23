@@ -61,6 +61,11 @@ EXTRA = {
 }
 
 
+# Pairs check() accepts: the generation index follows the original release, the registry's date the snapshot the slug
+# serves. deepseek/deepseek-r1 has served R1-0528 since 2025-05-28; its index is R1's (2025-01).
+KNOWN = {("deepseek-r1", "deepseek-chat-v3-0324")}
+
+
 def check():
     """Pairs within a lineage whose generation order contradicts the registry's release dates
     (../consensus/spec/models.json ``released``). The indices are kept by hand because published tags pin the
@@ -76,7 +81,7 @@ def check():
     for f, ms in sorted(lines.items()):
         for ga, da, a in ms:
             for gb, db, b in ms:
-                if ga < gb and da and db and da > db:
+                if ga < gb and da and db and da > db and (a, b) not in KNOWN:
                     out.append(f"{f}: {a} (gen {ga}, {da}) after {b} (gen {gb}, {db})")
     return out
 
