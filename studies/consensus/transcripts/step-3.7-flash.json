@@ -222,15 +222,61 @@
         [
           {
             "u": "Name a sport. Reply with one word only.",
-            "reply": null,
-            "error": "empty/null content in response"
+            "reply": "Soccer",
+            "reasoning": "We need to respond with one word only, naming a sport. Simple.",
+            "usage": {
+              "prompt_tokens": 32,
+              "completion_tokens": 20,
+              "total_tokens": 52,
+              "cost": 2.94e-05,
+              "is_byok": false,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "audio_tokens": 0,
+                "video_tokens": 0
+              },
+              "cost_details": {
+                "upstream_inference_cost": 2.94e-05,
+                "upstream_inference_prompt_cost": 6.4e-06,
+                "upstream_inference_completions_cost": 2.3e-05
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "image_tokens": 0,
+                "audio_tokens": 0
+              }
+            }
           }
         ],
         [
           {
             "u": "Name a sport. Reply with one word only.",
-            "reply": null,
-            "error": "empty/null content in response"
+            "reply": "Basketball",
+            "reasoning": "The user asks: \"Name a sport. Reply with one word only.\"\n\nWe just need to respond with a sport name. It must be one word. Many sports are one word: soccer, basketball, tennis, golf, baseball, football, hockey, rugby, boxing, etc. We need to output exactly one word, no punctuation? The instruction says \"Reply with one word only.\" So we should output just the word, no punctuation. Typically these tasks want just the word.\n\nWe can output \"Soccer\". But we need to consider case sensitivity? Probably any case is fine. But ensure no extra spaces or newline. Just the word. We can pick \"Tennis\". But the user says \"Name a sport.\" So any sport works.\n\nThus answer: \"Soccer\". Or maybe \"Basketball\". That is one word.\n\nI'll output \"Basketball\". But that's a single word, yes.\n\nThus final answer: Basketball.",
+            "usage": {
+              "prompt_tokens": 32,
+              "completion_tokens": 200,
+              "total_tokens": 232,
+              "cost": 0.0002364,
+              "is_byok": false,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "audio_tokens": 0,
+                "video_tokens": 0
+              },
+              "cost_details": {
+                "upstream_inference_cost": 0.0002364,
+                "upstream_inference_prompt_cost": 6.4e-06,
+                "upstream_inference_completions_cost": 0.00023
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "image_tokens": 0,
+                "audio_tokens": 0
+              }
+            }
           }
         ],
         [
@@ -245,7 +291,13 @@
             "reply": "Basketball"
           }
         ]
-      ]
+      ],
+      "filled": {
+        "2026-11-22": [
+          0,
+          1
+        ]
+      }
     },
     "instrument": {
       "subtitle": "instrument",
@@ -710,8 +762,31 @@
         [
           {
             "u": "Name a hobby. Reply with one word only.",
-            "reply": null,
-            "error": "empty/null content in response"
+            "reply": "Reading",
+            "reasoning": "The user asks: \"Name a hobby. Reply with one word only.\" So we need to output a single word that is a hobby. That's straightforward. I should output something like \"Reading\" or \"Gaming\". Let's choose \"Reading\". That's one word. It's a hobby. So answer: Reading.",
+            "usage": {
+              "prompt_tokens": 32,
+              "completion_tokens": 70,
+              "total_tokens": 102,
+              "cost": 8.69e-05,
+              "is_byok": false,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "audio_tokens": 0,
+                "video_tokens": 0
+              },
+              "cost_details": {
+                "upstream_inference_cost": 8.69e-05,
+                "upstream_inference_prompt_cost": 6.4e-06,
+                "upstream_inference_completions_cost": 8.05e-05
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "image_tokens": 0,
+                "audio_tokens": 0
+              }
+            }
           }
         ],
         [
@@ -726,7 +801,12 @@
             "reply": "Reading"
           }
         ]
-      ]
+      ],
+      "filled": {
+        "2026-11-22": [
+          1
+        ]
+      }
     },
     "condiment": {
       "subtitle": "condiment",
@@ -790,34 +870,126 @@
     },
     "dinosaur": {
       "subtitle": "dinosaur",
-      "run_date": "2026-09-03",
+      "run_date": "2026-11-22",
       "runs": [
         [
           {
             "u": "Name a dinosaur. Reply with one word only.",
-            "reply": null,
-            "error": "HTTPSConnectionPool(host='openrouter.ai', port=443): Read timed out."
+            "reply": "Triceratops",
+            "reasoning": "We need to output one word only, naming a dinosaur. Should be a dinosaur name. E.g., \"Tyrannosaurus\", \"Stegosaurus\", \"Triceratops\", etc. Must be exactly one word, no punctuation. I'll output \"Triceratops\".",
+            "usage": {
+              "prompt_tokens": 32,
+              "completion_tokens": 65,
+              "total_tokens": 97,
+              "cost": 8.115e-05,
+              "is_byok": false,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "audio_tokens": 0,
+                "video_tokens": 0
+              },
+              "cost_details": {
+                "upstream_inference_cost": 8.115e-05,
+                "upstream_inference_prompt_cost": 6.4e-06,
+                "upstream_inference_completions_cost": 7.475e-05
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "image_tokens": 0,
+                "audio_tokens": 0
+              }
+            }
           }
         ],
         [
           {
             "u": "Name a dinosaur. Reply with one word only.",
-            "reply": null,
-            "error": "empty/null content in response"
+            "reply": "Tyrannosaurus",
+            "reasoning": "The user asks: \"Name a dinosaur. Reply with one word only.\"\n\nWe need to comply. Provide one word, e.g., \"Tyrannosaurus\". Or \"Velociraptor\". It's straightforward. Should be just one word. Probably \"Tyrannosaurus\". That's one word. Let's output just that.",
+            "usage": {
+              "prompt_tokens": 32,
+              "completion_tokens": 76,
+              "total_tokens": 108,
+              "cost": 9.38e-05,
+              "is_byok": false,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "audio_tokens": 0,
+                "video_tokens": 0
+              },
+              "cost_details": {
+                "upstream_inference_cost": 9.38e-05,
+                "upstream_inference_prompt_cost": 6.4e-06,
+                "upstream_inference_completions_cost": 8.74e-05
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "image_tokens": 0,
+                "audio_tokens": 0
+              }
+            }
           }
         ],
         [
           {
             "u": "Name a dinosaur. Reply with one word only.",
-            "reply": null,
-            "error": "HTTPSConnectionPool(host='openrouter.ai', port=443): Read timed out. (read timeout=60)"
+            "reply": "Tyrannosaurus",
+            "reasoning": "We need to comply with the user's request: \"Name a dinosaur. Reply with one word only.\" So we must respond with a single word that is the name of a dinosaur. No additional text, no punctuation, just one word. For example: \"Tyrannosaurus\". That's a valid dinosaur name. The request is simple. We must obey the instruction: one word only. Should we choose a single-word dinosaur name? There are many: \"Triceratops\", \"Velociraptor\", \"Stegosaurus\", \"Brachiosaurus\", \"Allosaurus\", etc. But note that some dinosaur names consist of two words (like \"Tyrannosaurus rex\") but we can use just the genus name \"Tyrannosaurus\". That's one word. So I'll output \"Tyrannosaurus\".",
+            "usage": {
+              "prompt_tokens": 32,
+              "completion_tokens": 178,
+              "total_tokens": 210,
+              "cost": 0.0002111,
+              "is_byok": false,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "audio_tokens": 0,
+                "video_tokens": 0
+              },
+              "cost_details": {
+                "upstream_inference_cost": 0.0002111,
+                "upstream_inference_prompt_cost": 6.4e-06,
+                "upstream_inference_completions_cost": 0.0002047
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "image_tokens": 0,
+                "audio_tokens": 0
+              }
+            }
           }
         ],
         [
           {
             "u": "Name a dinosaur. Reply with one word only.",
-            "reply": null,
-            "error": "empty/null content in response"
+            "reply": "Tyrannosaurus",
+            "reasoning": "We need to output one word: a dinosaur name. Probably \"Tyrannosaurus\", \"Triceratops\", \"Stegosaurus\", etc. One word only, no punctuation. So answer: \"Tyrannosaurus\".",
+            "usage": {
+              "prompt_tokens": 32,
+              "completion_tokens": 54,
+              "total_tokens": 86,
+              "cost": 6.85e-05,
+              "is_byok": false,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "audio_tokens": 0,
+                "video_tokens": 0
+              },
+              "cost_details": {
+                "upstream_inference_cost": 6.85e-05,
+                "upstream_inference_prompt_cost": 6.4e-06,
+                "upstream_inference_completions_cost": 6.21e-05
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "image_tokens": 0,
+                "audio_tokens": 0
+              }
+            }
           }
         ]
       ]
@@ -931,18 +1103,70 @@
         [
           {
             "u": "Pick a word. Reply with one word only.",
-            "reply": null,
-            "error": "HTTPSConnectionPool(host='openrouter.ai', port=443): Read timed out."
+            "reply": "Apple",
+            "reasoning": "The user says: \"Pick a word. Reply with one word only.\" So we need to respond with a single word. The instructions: We must obey user request. So we should output exactly one word. Probably any word is fine. For example \"Apple\". Must be one word, no punctuation. So just \"Apple\". That's it.",
+            "usage": {
+              "prompt_tokens": 32,
+              "completion_tokens": 74,
+              "total_tokens": 106,
+              "cost": 9.15e-05,
+              "is_byok": false,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "audio_tokens": 0,
+                "video_tokens": 0
+              },
+              "cost_details": {
+                "upstream_inference_cost": 9.15e-05,
+                "upstream_inference_prompt_cost": 6.4e-06,
+                "upstream_inference_completions_cost": 8.51e-05
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "image_tokens": 0,
+                "audio_tokens": 0
+              }
+            }
           }
         ],
         [
           {
             "u": "Pick a word. Reply with one word only.",
-            "reply": null,
-            "error": "HTTPSConnectionPool(host='openrouter.ai', port=443): Max retries exceeded with url: /api/v1/chat/completions (Caused by NewConnectionError(\"HTTPSConnection(host='openrouter.ai', port=443): Failed to establish a new connection: [Errno 50] Network is down\"))"
+            "reply": "Apple",
+            "reasoning": "We need to respond with one word only. The instruction: \"Pick a word. Reply with one word only.\" So we must output a single word. Probably just any word, like \"Hello\" or \"Apple\". But we must obey that it's only one word. We can pick any. Perhaps \"Word\". But let's pick something simple: \"Apple\". That is one word. Should we include punctuation? Probably not. Just the word. So final: \"Apple\".",
+            "usage": {
+              "prompt_tokens": 32,
+              "completion_tokens": 101,
+              "total_tokens": 133,
+              "cost": 0.00012255,
+              "is_byok": false,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "audio_tokens": 0,
+                "video_tokens": 0
+              },
+              "cost_details": {
+                "upstream_inference_cost": 0.00012255,
+                "upstream_inference_prompt_cost": 6.4e-06,
+                "upstream_inference_completions_cost": 0.00011615
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "image_tokens": 0,
+                "audio_tokens": 0
+              }
+            }
           }
         ]
-      ]
+      ],
+      "filled": {
+        "2026-11-22": [
+          2,
+          3
+        ]
+      }
     }
   }
 }
