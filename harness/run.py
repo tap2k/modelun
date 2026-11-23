@@ -159,7 +159,8 @@ def todo(entry, runs, reasoning, resume):
     return [i for i, r in enumerate(keep) if r is None], keep
 
 
-def run_file(route, label, spec, runs, scene_ids, out_dir, run_date, resume, workers, canonical=None, host_model=None):
+def run_file(route, label, spec, runs, scene_ids, out_dir, run_date, resume, workers, canonical=None, host_model=None,
+             raise_budget=False):
     model_id = agent_sdk.model_of(canonical or route.slug)
     sp = spec.get("system_prompt")
     spec_max = spec.get("max_tokens", 1200)
@@ -214,15 +215,18 @@ def run_file(route, label, spec, runs, scene_ids, out_dir, run_date, resume, wor
         save(path, data)                      # after every scene: an interrupted run loses at most the scenes in flight
 
     def one(reg_name, scene, i):
-        budget = pending[scene["id"]][2]
+        budget, play_at = pending[scene["id"]][2], pending[scene["id"]][4]
         try:
-            result = play(replace(route, max_tokens=budget), scene, sp)
+            result = play(replace(route, max_tokens=play_at), scene, sp)
+            if play_at != budget:             # a raised replay inside a scene kept at its own budget: marked on the cell
+                for c in result:
+                    c["max_tokens"] = play_at
             print(f"  [{label}] {scene['id']} run {i} ✓", flush=True)
         except Exception as e:                # SystemExit (401/402) is not an Exception: it stops the run
             result = failed_run(scene, e)
             print(f"  [{label}] {scene['id']} run {i} FAILED: {e}", flush=True)
         with lock:
-            slots, left, _, replayed = pending[scene["id"]]
+            slots, left, _, replayed, _ = pending[scene["id"]]
             slots[i] = result
             pending[scene["id"]][1] = left - 1
             if left == 1:
@@ -238,7 +242,8 @@ def run_file(route, label, spec, runs, scene_ids, out_dir, run_date, resume, wor
             continue
         # a resume that keeps stored runs fills the rest under the scene's own budget, so one scene never mixes two
         budget = stored.get("max_tokens", spec_max) if any(slots) else route.max_tokens
-        pending[scene["id"]] = [slots, len(idx), budget, idx]
+        play_at = route.max_tokens if raise_budget and any(slots) else budget   # --raise-budget: replays at --max-tokens
+        pending[scene["id"]] = [slots, len(idx), budget, idx, play_at]
         jobs += [(reg_name, scene, i) for i in idx]
 
     if route.backend == "agent_sdk":
@@ -276,6 +281,8 @@ def main():
                          "(reflection/beam-1.0-501b-a23b); stamped in the file header")
     ap.add_argument("--resume", action="store_true",
                     help="keep stored runs that have no failed cell under the same thinking mode; play only the failed or missing ones")
+    ap.add_argument("--raise-budget", action="store_true",
+                    help="with --resume: replay a kept scene's failed runs at --max-tokens, not the scene's budget; each replayed cell records max_tokens")
     ap.add_argument("--workers", type=int, default=4, help="runs played at once (default 4); agent_sdk always 1")
     args = ap.parse_args()
 
@@ -300,7 +307,7 @@ def main():
                       host=args.host, return_reasoning=args.return_reasoning)
         label = agent_sdk.model_of(canonical).split("/")[-1] + (f"_sdk_{args.effort}" if backend == "agent_sdk" else "")
         run_file(route, label, spec, args.runs, scene_ids, out_dir, args.run_date, args.resume, args.workers,
-                 canonical=canonical, host_model=host_model)
+                 canonical=canonical, host_model=host_model, raise_budget=args.raise_budget)
 
 
 if __name__ == "__main__":

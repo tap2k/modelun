@@ -76,6 +76,7 @@ never rewrites the file.
           // "usage" is the host's token and cost report (OpenRouter: completion_tokens_details
           // .reasoning_tokens counts thinking); recorded from 2026-09-25 on.
           // "finish_reason" is present only when it is not "stop" (e.g. "length").
+          // "max_tokens" on a cell: replayed by --resume --raise-budget above the scene's budget.
           // A failed cell whose route answered with empty content (a reasoning model that spent
           // its budget thinking) also keeps "usage", "finish_reason" and "reasoning" (from 2026-09-28).
         ]
@@ -188,7 +189,9 @@ dates) and the suggestibility view's `GENLABEL`. The consensus generation walks 
    model via one OpenRouter endpoint; writes Contract A, merging by scene-key. Escalation is scripted,
    not adaptive — identical turns regardless of reply, which is what makes columns comparable.
    Calls go through `harness/call.py` (backoff on 429 and 5xx, a stop on 401/402, a wall-clock limit per call);
-   `--workers` plays that many runs at once and `--resume` replays only failed or missing runs, at the scene's stored `max_tokens`.
+   `--workers` plays that many runs at once and `--resume` replays only failed or missing runs, at the scene's stored `max_tokens`; with `--raise-budget` it
+   replays them at `--max-tokens` instead and marks each replayed cell (cut-offs: the cap binds only on replies that
+   reach it, so a reply that finished under the old cap is unchanged by a higher one).
    *(= `harness/run.py`.)* A second runner samples open checkpoints on this machine with mlx-lm:
    single-turn scenes, batched, under a named *framing* (raw completion, the chat template, the
    template without its default system prompt, a named system prompt, or reasoning on). It writes the

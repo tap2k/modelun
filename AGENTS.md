@@ -170,7 +170,9 @@ in `paper/panel.txt`.
 - Some suggestibility probe scripts (not righteffect, maybetag or contested_assert) parse argv by hand and start a
   run on anything, `--help` included. Read their usage line instead.
 - `harness/run.py` exits 0 even if cells fail (failures are written into the file). `harness/standing.py` checks each
-  file after its run and `panel_gap.py` lists files with failed cells; `--resume` replays only the failed runs.
+  file after its run and `panel_gap.py` lists files with failed cells; `--resume` replays only the failed runs, at
+  the budget they were collected at. Cut-offs are refilled at 8192 with `--raise-budget` (run.py and the tag probes), which
+  marks the refilled cells.
 - `harness/run.py` and the core suggestibility probes call through `harness/call.py`: a 402 stops the process, a 429
   backs off. Change retry or timeout behaviour there, once.
 - Local checkpoints (`harness/local.py`, listed in `harness/ladders.json`) write Contract A into a

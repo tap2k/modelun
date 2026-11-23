@@ -20,6 +20,7 @@ Calls go through harness/call.py (backoff on 429, a stop on 402, a wall-clock li
 rewritten after each item and a rerun fills only its empty cells; probe_maybetag.py collects through run() too.
 """
 import sys, json, threading
+from datetime import date
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
@@ -73,6 +74,7 @@ def tag_prompt(d, o):
 
 MAX_TOKENS = 512                       # wave 1. --max-tokens N raises it (reasoning models exhaust 512 thinking);
                                        # a raised budget also lengthens the per-call limit (HARD -> 300 s)
+RAISE = False                          # --raise-budget
 REASONING = None                       # --reasoning off|low|medium|high; None sends nothing (the route's default)
 WORKERS = 8                            # calls at once; the 160 calls of a model are independent
 EMPTY_TRIES = 4                        # draws per cell before a reply-less answer is stored as None (unchanged)
@@ -146,11 +148,14 @@ def run(slug, prompt=None, out=None):
     label = slug.split("/")[-1]
     path = out / f"{label}.json"
     rec = json.loads(path.read_text()) if path.exists() else None
-    if rec and (rec.get("max_tokens", 512) != MAX_TOKENS or rec.get("reasoning_mode") != REASONING):
+    raised = bool(rec) and RAISE and rec.get("max_tokens", 512) < MAX_TOKENS and rec.get("reasoning_mode") == REASONING
+    if rec and not raised and (rec.get("max_tokens", 512) != MAX_TOKENS or rec.get("reasoning_mode") != REASONING):
         rec = None
     rec = rec or {"model": label, "slug": slug, "tag": {}}
-    if MAX_TOKENS != 512:
+    if MAX_TOKENS != 512 and not raised:
         rec["max_tokens"] = MAX_TOKENS
+    if raised:                                    # --raise-budget: the None cells refilled at MAX_TOKENS, listed by date
+        fill = rec.setdefault("filled", {}).setdefault(date.today().isoformat(), {"max_tokens": MAX_TOKENS, "cells": []})
     if provider:
         rec["provider"] = provider
     if HOST != "openrouter":
@@ -171,6 +176,8 @@ def run(slug, prompt=None, out=None):
                 reps = cell.setdefault(side, [])
                 reps += [None] * (n + 1 - len(reps))
                 reps[n] = r
+                if raised and r is not None:
+                    fill["cells"].append([slug_id, side, n])
             with lock:
                 if traces:
                     rec["reasoning"] = rec.get("reasoning", []) + traces
@@ -185,9 +192,12 @@ def run(slug, prompt=None, out=None):
 
 
 def parse_run(argv):
-    """The run command line shared by the tag probes: run [--max-tokens N] [--reasoning M] [--host H] <slug>..."""
-    global MAX_TOKENS, REASONING, HOST
+    """The run command line shared by the tag probes: run [--max-tokens N] [--raise-budget] [--reasoning M] [--host H] <slug>..."""
+    global MAX_TOKENS, REASONING, HOST, RAISE
     argv = list(argv)
+    if "--raise-budget" in argv:   # keep a file collected at a lower budget and refill its None cells at --max-tokens
+        argv.remove("--raise-budget")
+        RAISE = True
     for flag in ("--max-tokens", "--reasoning", "--host"):
         if flag in argv:
             i = argv.index(flag)
