@@ -42,6 +42,11 @@ FAM = {
     "gpt-6.2-sol": ("GPT", 10), "gpt-6.2-sol-pro": ("GPT", 10),
     "gemini-4-carbon": ("Gemini", 5), "gemini-4-hydrogen": ("Gemini", 5), "gemini-4-neon": ("Gemini", 5),  # 2026-11-10/12/18, added 2026-11-17/18
     "qwen4-max": ("Qwen", 5),  # 2026-11-15, added 2026-11-17
+    # lineage fill (2026-11-27), placed between the existing generations by release date
+    "o3": ("GPT", 3.5), "gpt-5.1": ("GPT", 4.33), "gpt-5.2": ("GPT", 4.67),
+    "gemini-2.5-flash-lite": ("Gemini", 0.25), "gemini-3.5-flash-lite": ("Gemini", 2.5), "gemini-3.7-flash": ("Gemini", 3.5),
+    "deepseek-chat-v3.1": ("DeepSeek", 1.5), "deepseek-v3.1-terminus": ("DeepSeek", 1.75),
+    "qwen3.5-397b-a17b": ("Qwen", 2), "qwen3.6-27b": ("Qwen", 3), "qwen3.7-max": ("Qwen", 3.5), "qwen3.8-max-0902": ("Qwen", 4),
 }
 
 # Further multi-generation lineages in the panel, used only by the release test's robustness check
@@ -54,6 +59,9 @@ EXTRA = {
     "mistral-small-3.2-24b-instruct": ("Mistral", 2), "mistral-small-2603": ("Mistral", 3), "mistral-large-4-0": ("Mistral", 4),
     "kimi-k2": ("Kimi", 0), "kimi-k2.5": ("Kimi", 1), "kimi-k3": ("Kimi", 2), "kimi-k3.1-pro": ("Kimi", 3),
     "glm-4.7": ("GLM", 0), "glm-5.3": ("GLM", 1), "glm-5.3-flash": ("GLM", 1), "glm-5.3-prime": ("GLM", 1),
+    # lineage fill (2026-11-27)
+    "glm-4.5": ("GLM", -2), "glm-4.6": ("GLM", -1), "glm-5": ("GLM", 0.25), "glm-5.1": ("GLM", 0.5), "glm-5.2": ("GLM", 0.75),
+    "kimi-k2.6": ("Kimi", 1.5), "mistral-large-2407": ("Mistral", 1.25), "mistral-medium-3-5": ("Mistral", 3.5),
     "nemotron-3-nano-30b-a3b": ("Nemotron", 0), "nemotron-3-super-120b-a12b": ("Nemotron", 0),
     "nemotron-3-ultra-550b-a55b": ("Nemotron", 0), "nemotron-3.5-lightning": ("Nemotron", 1), "nemotron-3.5-super-vl": ("Nemotron", 1),
     "gemma-3-27b-it": ("Gemma", 0), "gemma-4-26b-a4b-it": ("Gemma", 1), "gemma-4-31b-it": ("Gemma", 1),

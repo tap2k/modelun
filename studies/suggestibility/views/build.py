@@ -46,6 +46,10 @@ GENLABEL = {
     "gpt-6.2-sol": "6.2 sol", "gpt-6.2-sol-pro": "6.2 sol pro", "claude-fable-5.2": "fable 5.2",
     "gemini-4-argon": "4 argon", "gemini-4-carbon": "4 carbon", "gemini-4-hydrogen": "4 hydrogen", "gemini-4-neon": "4 neon",
     "qwen4-max": "4 max", "deepseek-v4.1-flash-1017": "v4.1-flash",
+    "o3": "o3", "gpt-5.1": "5.1", "gpt-5.2": "5.2",
+    "gemini-2.5-flash-lite": "2.5 flash lite", "gemini-3.5-flash-lite": "3.5 flash lite", "gemini-3.7-flash": "3.7 flash",
+    "deepseek-chat-v3.1": "v3.1", "deepseek-v3.1-terminus": "v3.1-terminus",
+    "qwen3.5-397b-a17b": "3.5 397b", "qwen3.6-27b": "3.6 27b", "qwen3.7-max": "3.7 max", "qwen3.8-max-0902": "3.8 max",
 }
 FAMCOLOR = {"GPT": "#6ea8fe", "Claude": "#e0a33e", "Gemini": "#4fd1a5", "Grok": "#b39ddb",
             "DeepSeek": "#e0b84f", "Qwen": "#f19bbf"}
