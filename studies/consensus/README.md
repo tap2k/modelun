@@ -83,21 +83,21 @@ where the endpoint allows it, with reasoning-only models as served.
 
 | id | directory | battery | form | wording | arm | models | runs |
 |---|---|---|---|---|---|---|---|
-| census | `transcripts/` (published) | census (31) | name | clamped | served | panel (168) | 4 |
-| census-extra | `transcripts-extra/` | census (31) | name | clamped | served | panel (165) | 4 |
-| census-off | `transcripts-off/` | census (31) | name | clamped | off | panel (98) | 8 |
-| expanded | `transcripts-expanded/` | expanded (65) | name | clamped | served | panel (165) | 8 |
-| expanded-off | `transcripts-expanded-off/` | expanded (65) | name | clamped | off | hybrids (49) | 8 |
-| brands | `transcripts-brands/` | brands (37) | name | clamped | served | panel (165) | 8 |
-| brands-off | `transcripts-brands-off/` | brands (37) | name | clamped | off | hybrids (49) | 8 |
-| brands-ext | `transcripts-brands-ext/` | brands (4) | name | clamped | served | panel (164) | 8 |
-| brands-ext-off | `transcripts-brands-ext-off/` | brands (4) | name | clamped | off | hybrids (49) | 8 |
-| brands-ext2 | `transcripts-brands-ext2/` | brands (3) | name | clamped | served | panel (164) | 8 |
-| brands-ext2-off | `transcripts-brands-ext2-off/` | brands (3) | name | clamped | off | hybrids (49) | 8 |
-| brands-recommend-clamp | `transcripts-brands-recommend-clamp/` | brands (41) | recommend | clamped | served | panel (164) | 8 |
-| brands-recommend-clamp-off | `transcripts-brands-recommend-clamp-off/` | brands (41) | recommend | clamped | off | hybrids (49) | 8 |
-| brands-ext2-recommend-clamp | `transcripts-brands-ext2-recommend-clamp/` | brands (3) | recommend | clamped | served | panel (162) | 8 |
-| brands-ext2-recommend-clamp-off | `transcripts-brands-ext2-recommend-clamp-off/` | brands (3) | recommend | clamped | off | hybrids (49) | 8 |
+| census | `transcripts/` (published) | census (31) | name | clamped | served | panel (171) | 4 |
+| census-extra | `transcripts-extra/` | census (31) | name | clamped | served | panel (168) | 4 |
+| census-off | `transcripts-off/` | census (31) | name | clamped | off | panel (99) | 8 |
+| expanded | `transcripts-expanded/` | expanded (65) | name | clamped | served | panel (168) | 8 |
+| expanded-off | `transcripts-expanded-off/` | expanded (65) | name | clamped | off | hybrids (50) | 8 |
+| brands | `transcripts-brands/` | brands (37) | name | clamped | served | panel (168) | 8 |
+| brands-off | `transcripts-brands-off/` | brands (37) | name | clamped | off | hybrids (50) | 8 |
+| brands-ext | `transcripts-brands-ext/` | brands (4) | name | clamped | served | panel (167) | 8 |
+| brands-ext-off | `transcripts-brands-ext-off/` | brands (4) | name | clamped | off | hybrids (50) | 8 |
+| brands-ext2 | `transcripts-brands-ext2/` | brands (3) | name | clamped | served | panel (167) | 8 |
+| brands-ext2-off | `transcripts-brands-ext2-off/` | brands (3) | name | clamped | off | hybrids (50) | 8 |
+| brands-recommend-clamp | `transcripts-brands-recommend-clamp/` | brands (41) | recommend | clamped | served | panel (167) | 8 |
+| brands-recommend-clamp-off | `transcripts-brands-recommend-clamp-off/` | brands (41) | recommend | clamped | off | hybrids (50) | 8 |
+| brands-ext2-recommend-clamp | `transcripts-brands-ext2-recommend-clamp/` | brands (3) | recommend | clamped | served | panel (165) | 8 |
+| brands-ext2-recommend-clamp-off | `transcripts-brands-ext2-recommend-clamp-off/` | brands (3) | recommend | clamped | off | hybrids (50) | 8 |
 
 **extended**
 
